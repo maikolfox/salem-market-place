@@ -1,0 +1,288 @@
+<div class="flex flex-col w-full">
+    <!-- Header -->
+    <div class="relative w-full h-40 sm:h-36 px-8 sm:px-12">
+        <div class="flex items-center justify-between w-full max-w-3xl mx-auto pt-6">
+            <div class="text-3xl font-extrabold tracking-tight leading-none">Créer un virement</div>
+            <a mat-icon-button [matTooltip]="'Fermer'" (click)="closeForm()">
+                <mat-icon [color]="'primary'" [svgIcon]="'heroicons_outline:x'"></mat-icon>
+            </a>
+        </div>
+    </div>
+
+    <!-- Formulaire -->
+    <div class="relative flex flex-col flex-auto items-center p-6 pt-0 sm:p-12 sm:pt-0">
+        <div class="w-full max-w-3xl">
+            <div class="flex flex-col space-y-4">
+                <!-- Alert -->
+                <fuse-alert
+                    *ngIf="showAlert"
+                    [appearance]="'outline'"
+                    [showIcon]="false"
+                    [type]="alert.type"
+                    [@shake]="alert.type === 'error'">
+                    {{alert.message}}
+                </fuse-alert>
+                <form class="flex flex-col rounded overflow-hidden"
+                    [formGroup]="createVirementForm"
+                    #createVirementNgForm="ngForm">
+
+                    
+
+                    <!-- Type de virement -->
+                    <div class="flex flex-col">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Type de virement</mat-label>
+                            <mat-select [formControlName]="'typeVirement'">
+                                <mat-option value="PONCTUEL">Ponctuel</mat-option>
+                                <mat-option value="MENSUEL">Mensuel</mat-option>
+                                <mat-option value="TRIMESTRIEL">Trimestriel</mat-option>
+                                <mat-option value="Annuel">Annuel</mat-option>
+                            </mat-select>
+                            <mat-error *ngIf="createVirementForm.get('typeVirement').errors?.required">
+                                Le type de virement est obligatoire
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Date d'effet -->
+                    <div class="flex flex-col">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Date d'effet</mat-label>
+                            <input matInput [matDatepicker]="dateEffetPicker" [formControlName]="'dateEffet'" [min]="dateEffetMin" >
+                            <!-- <input matInput [matDatepicker]="dateEffetPicker" [formControlName]="'dateEffet'" [min]="minDate"> -->
+                            <mat-datepicker-toggle matSuffix [for]="dateEffetPicker"></mat-datepicker-toggle>
+                            <mat-datepicker #dateEffetPicker></mat-datepicker>
+                            <mat-error *ngIf="createVirementForm.get('dateEffet').errors?.required">
+                                La date d'effet est obligatoire
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Date de saisie -->
+                    <div class="flex flex-col">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Date renseignement bordereau</mat-label>
+                            <input matInput [matDatepicker]="dateVirementPicker"  [formControlName]="'dateVirement'">
+                            <!-- <input matInput [matDatepicker]="dateVirementPicker" [formControlName]="'dateVirement'" [min]="minDate"> -->
+                            <mat-datepicker-toggle matSuffix [for]="dateVirementPicker"></mat-datepicker-toggle>
+                            <mat-datepicker #dateVirementPicker></mat-datepicker>
+                            <mat-error *ngIf="createVirementForm.get('dateVirement').errors?.required">
+                                La date de renseignement du virement bordereau est obligatoire
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+
+                    <!-- Date de fin (conditionnelle pour virement permanent) -->
+                    <div class="flex flex-col" *ngIf="createVirementForm.get('typeVirement').value !== 'PONCTUEL'">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Date de fin</mat-label>
+                            <input matInput [matDatepicker]="dateFinPicker" [formControlName]="'dateFin'"
+                                [min]="dateFinMin">
+                            <mat-datepicker-toggle matSuffix [for]="dateFinPicker"></mat-datepicker-toggle>
+                            <mat-datepicker #dateFinPicker></mat-datepicker>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Nombre de paiements (conditionnel pour virement permanent) -->
+                    <div class="flex flex-col" *ngIf="createVirementForm.get('typeVirement').value !== 'PONCTUEL'">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Nombre de paiements</mat-label>
+                            <input matInput type="number" [formControlName]="'nombrePaiement'" [disabled]="true" min="1" max="999">
+                            <mat-error *ngIf="createVirementForm.get('nombrePaiement').errors?.min">
+                                Le nombre minimum est 1
+                            </mat-error>
+                            <mat-error *ngIf="createVirementForm.get('nombrePaiement').errors?.max">
+                                Le nombre maximum est 999
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Nom client-->
+                    <div class="flex flex-col">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Nom client</mat-label>
+                            <input matInput [formControlName]="'nomClient'"
+                                placeholder="Ex: 000012345678"
+                                pattern="[0-9]{12}"
+                                maxlength="12">
+                            <mat-error *ngIf="createVirementForm.get('nomClient').errors?.required">
+                                Le Nom du client à débité est obligatoire
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Compte à débiter -->
+                    <div class="flex flex-col">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Cpte à débiter</mat-label>
+                            <input matInput [formControlName]="'compteAdebiter'" 
+                                placeholder="Ex: 000012345678"
+                                pattern="[0-9]{12}"
+                                maxlength="12">
+                            <mat-error *ngIf="createVirementForm.get('compteAdebiter').errors?.required">
+                                Le compte à débiter est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createVirementForm.get('compteAdebiter').errors?.pattern">
+                                Le numéro de compte doit contenir 12 chiffres
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="flex flex-wrap gap-4">
+                        <!-- Code Banque Bénéficiaire -->
+                        <mat-form-field class="flex-1 min-w-[100px]">
+                            <mat-label>Code banque bénéficiaire</mat-label>
+                            <input matInput [formControlName]="'codeBanque'"
+                                placeholder="Ex: CI131"
+                                pattern="(CI|GW|BF|ML|TG|SN|BJ|NE)[0-9]{3}"
+                                maxlength="5">
+                            <mat-error *ngIf="createVirementForm.get('codeBanque').errors?.required">
+                                Le code banque est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createVirementForm.get('codeBanque').errors?.pattern">
+                                Le code banque doit contenir 5 caractères
+                            </mat-error>
+                        </mat-form-field>
+                    
+                        <!-- Code Agence Bénéficiaire -->
+                        <mat-form-field class="flex-1 min-w-[100px]">
+                            <mat-label>Agence bénéficiaire</mat-label>
+                            <input matInput [formControlName]="'codeAgence'"
+                                placeholder="Ex: 01001"
+                                pattern="[0-9]{5}"
+                                maxlength="5">
+                            <mat-error *ngIf="createVirementForm.get('codeAgence').errors?.required">
+                                Le code agence est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createVirementForm.get('codeAgence').errors?.pattern">
+                                Le code agence doit contenir 5 caractères
+                            </mat-error>
+                        </mat-form-field>
+                    
+                        <!-- Compte Bénéficiaire -->
+                        <mat-form-field class="flex-2 min-w-[150px]">
+                            <mat-label>Cpte bénéficiaire</mat-label>
+                            <input matInput [formControlName]="'compteACrediter'"
+                                placeholder="Ex: 000012345678"
+                                pattern="[0-9]{12}"
+                                maxlength="12">
+                            <mat-error *ngIf="createVirementForm.get('compteACrediter').errors?.required">
+                                Le compte à créditer est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createVirementForm.get('compteACrediter').errors?.pattern">
+                                Le numéro de compte doit contenir 12 chiffres
+                            </mat-error>
+                        </mat-form-field>
+                    
+                        <!-- Clé RIB -->
+                        <mat-form-field class="flex-1 min-w-[50px]">
+                            <mat-label>Clé RIB</mat-label>
+                            <input matInput [formControlName]="'cleRib'"
+                                placeholder="Ex: 01"
+                                pattern="[0-9]{2}"
+                                maxlength="2">
+                            <mat-error *ngIf="createVirementForm.get('cleRib').errors?.required">
+                                La clé RIB est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createVirementForm.get('cleRib').errors?.pattern">
+                                La clé RIB doit contenir 2 caractères
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    
+
+                    <!-- Montant -->
+                    <div class="flex flex-col">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Montant</mat-label>
+                            <input matInput type="number" [formControlName]="'montant'"
+                                placeholder="Ex: 5000" min="5000" step="1000">
+                            <span matSuffix>XOF</span>
+                            <mat-error *ngIf="createVirementForm.get('montant').errors?.required">
+                                Le montant est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createVirementForm.get('montant').errors?.min">
+                                Le montant minimum est 5000 XOF
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Nature du virement -->
+                    <div class="flex flex-col">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Nature du virement</mat-label>
+                            <mat-select [formControlName]="'natureVirement'">
+                                <mat-option value="intraBank">Intra banque</mat-option>
+                                <mat-option value="interBank">Inter banque</mat-option>
+
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Nom du bénéficiaire -->
+                    <div class="flex flex-col">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Nom du bénéficiaire</mat-label>
+                            <input matInput [formControlName]="'nomBeneficiaire'"
+                                placeholder="Ex: Jean Dupont"
+                                minlength="2" maxlength="50">
+                            <mat-error *ngIf="createVirementForm.get('nomBeneficiaire').errors?.required">
+                                Le nom du bénéficiaire est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createVirementForm.get('nomBeneficiaire').errors?.minlength">
+                                Le nom doit contenir au moins 2 caractères
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+
+
+
+
+                    <!-- Motif -->
+                    <div class="flex flex-col">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Motif</mat-label>
+                            <input matInput [formControlName]="'motif'"
+                                placeholder="Ex: Paiement loyer janvier"
+                                maxlength="50" rows="1">
+                            <mat-hint align="end">{{createVirementForm.get('motif').value?.length || 0}}/50</mat-hint>
+                        </mat-form-field>
+                    </div>
+
+
+                    <!-- Bordereau -->
+                    <div class="flex flex-col">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Bordereau</mat-label>
+                            <input matInput  [formControlName]="'bordereau'"  style="color: #888; " readonly />
+                            <mat-icon *ngIf="this.createVirementForm.get('bordereau').value==''" matSuffix (click)="fileInput.click()">folder</mat-icon>
+                            <mat-icon matSuffix (click)="clearFile('bordereau')" *ngIf="this.createVirementForm.get('bordereau').value!='' && this.createVirementForm.get('bordereau').value!=null && this.createVirementForm.get('bordereau').value!=undefined ">clear</mat-icon>
+                            <input type="file" placeholder="Bordereau" #fileInput (change)="onFileSelected($event,'bordereau')" name="bordereau" accept=".pdf,.jpg,.jpeg,.png" style="display: none" />
+                        </mat-form-field>
+                    </div>
+
+
+
+
+
+                    <!-- Actions                              [disabled]="createVirementForm.invalid || createVirementForm.pending"
+-->
+                    <div class="flex items-center justify-end border-t -mx-8 mt-4 px-8 py-2">
+                        <button mat-button (click)="annuler()">
+                            Annuler
+                        </button>
+                        <button
+                            class="px-6 ml-3"
+                            mat-flat-button
+                            [color]="'primary'"
+                            (click)="creer()">
+                            Enregistrer
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,213 @@
+
+
+
+<div class="flex flex-col w-full">
+    <div class="relative flex flex-col flex-auto items-center">
+        <div class="w-full max-w-3xl"> 
+             <div class="flex flex-col space-y-4"> 
+    <!-- Header -->
+   
+
+    
+    <div class="relative w-full h-40 sm:h-26 ">
+        <!-- Close button -->
+        <div class="flex items-center justify-between w-full max-w-3xl mx-auto pt-6 ">
+           <div class="text-3xl font-extrabold tracking-tight leading-none">CREATION - {{formTitle}}</div>
+           <a
+               mat-icon-button
+               [matTooltip]="'Close'"
+               (click)="closeForm()">
+               <mat-icon
+                   [color]="'primary'"
+                   [svgIcon]="'heroicons_outline:x'"></mat-icon>
+           </a>
+       </div>
+       
+   </div>
+
+
+<!-- alert Fields  class="mt-8 -mb-4"-->
+
+
+
+<fuse-alert
+*ngIf="showAlert"
+[appearance]="'outline'"
+[showIcon]="false"
+[type]="alert.type"
+[dismissible]="true"
+    [dismissed]="false"
+    [showIcon]="true"
+        [@shake]="alert.type === 'error'">
+        {{ alert.message }}
+
+        
+<!-- <a 
+mat-icon-button
+[matTooltip]="'Close'"
+(click)="closeAlert()">
+<mat-icon class="flex flex-col"
+    [color]="'primary'"
+    [svgIcon]="'heroicons_outline:x'"></mat-icon>
+</a> -->
+</fuse-alert>
+
+          
+
+    <!-- Form Fields -->
+    <form  class="flex flex-col rounded overflow-hidden" #formNgForm="ngForm" [formGroup]="form" (ngSubmit)="onSubmit()">
+        <div class=" p-6 pt-0 sm:pt-0">
+        <ng-container *ngFor="let fieldConfig of formFields">
+           
+                <!-- <mat-form-field [ngClass]="_fieldClass">
+                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                    <input id="{{ fieldConfig.key }}" matInput [formControlName]="fieldConfig.key"/>
+
+
+
+                </mat-form-field> -->
+
+ 
+            <ng-container *ngIf="fieldConfig?.writeInCreate==undefined || fieldConfig?.writeInCreate==true">
+                <mat-form-field [ngClass]="_fieldClass" *ngIf=" fieldConfig.type === 'textarea'" >
+                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                    <textarea
+                        id="{{ fieldConfig.key }}"
+                      matInput
+                      [formControlName]="fieldConfig.key"
+                    ></textarea>
+                    
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('required')">Ce champ est obligatoire</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('minlength')">La longueur minimun "{{ fieldConfig.validators.min }}"</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('maxlength')">Longueur maximum "{{ fieldConfig.validators.max }}".</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('email')">Email invalide</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('regex')">Format incorrect</mat-error>
+                    
+                  </mat-form-field>
+                
+                  <mat-form-field [ngClass]="_fieldClass" *ngIf="fieldConfig?.type === 'number'">
+                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                    <input type="number" id="{{ fieldConfig.key }}"  matInput [formControlName]="fieldConfig.key" />
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('required')">Ce champ est obligatoire</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('minlength')">La longueur minimun "{{ fieldConfig.validators.min }}"</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('maxlength')">Longueur maximum "{{ fieldConfig.validators.max }}".</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('regex')">Format incorrect</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('min')">La valeur minimun"{{ fieldConfig.validators.minValue }}"</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('max')">valeur maximum "{{fieldConfig.validators.maxValue }}".</mat-error>
+                  </mat-form-field>
+                
+                  <mat-form-field [ngClass]="_fieldClass" *ngIf="fieldConfig?.type === 'date'">
+                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                    <input type="date" id="{{ fieldConfig.key }}" matInput [formControlName]="fieldConfig.key" />
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('required')">Ce champ est obligatoire</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('minlength')">La longueur minimun "{{ fieldConfig.validators.min }}"</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('maxlength')">Longueur maximum "{{ fieldConfig.validators.max }}".</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('regex')">Format incorrect</mat-error>
+                  
+                  </mat-form-field>
+                
+                  <mat-form-field [ngClass]="_fieldClass" *ngIf="fieldConfig?.type === 'select'">
+                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                    <mat-select [formControlName]="fieldConfig.key">
+                      <mat-option *ngFor="let option of fieldConfig.options" [value]="option.value">{{ option.libelle }}</mat-option>
+                    </mat-select>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('required')">Ce champ est obligatoire</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('minlength')">La longueur minimun "{{ fieldConfig.validators.min }}"</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('maxlength')">Longueur maximum "{{ fieldConfig.validators.max }}".</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('email')">Email invalide</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('regex')">Format incorrect</mat-error>
+                  
+                  </mat-form-field>
+
+                  <mat-form-field *ngIf="fieldConfig?.type === 'autocomplete'" [ngClass]="_fieldClass" >
+                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                    <input type="text"
+                           placeholder="{{ fieldConfig?.placeholder }}"
+                           aria-label="{{ fieldConfig?.libelle }}"
+                           matInput
+                           [formControlName]="fieldConfig.key"
+                           [matAutocomplete]="auto">
+                    <mat-autocomplete #auto="matAutocomplete">
+                      <mat-option *ngFor="let option of filteredOptions | async" [value]="option.value">
+                        {{option.libelle}}
+                      </mat-option>
+                    </mat-autocomplete>
+                  </mat-form-field>
+            
+                  <mat-radio-group *ngIf="fieldConfig?.type === 'radio'" [formControlName]="fieldConfig.key">
+                    <mat-radio-button *ngFor="let option of fieldConfig.options" [value]="option">
+                      {{ option }}
+                    </mat-radio-button>
+                       <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('required')">Ce champ est obligatoire</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('minlength')">La longueur minimun "{{ fieldConfig.validators.min }}"</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('maxlength')">Longueur maximum "{{ fieldConfig.validators.max }}".</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('email')">Email invalide</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('regex')">Format incorrect</mat-error>
+                    
+                  </mat-radio-group>
+
+                  <mat-form-field [ngClass]="_fieldClass" *ngIf="fieldConfig.type === undefined">
+                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                    <input type="text" id="{{ fieldConfig.key }}" placeholder="{{ fieldConfig?.placeholder }}" matInput [formControlName]="fieldConfig.key" />
+                       <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('required')">Ce champ est obligatoire</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('minlength')">La longueur minimun "{{ fieldConfig.validators.min }}"</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('maxlength')">Longueur maximum "{{ fieldConfig.validators.max }}".</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('email')">Email invalide</mat-error>
+                        <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('regex')">Format incorrect</mat-error>
+                    
+                  </mat-form-field>
+
+              
+                  <mat-form-field [ngClass]="_fieldClass" *ngIf="fieldConfig.type === 'file'">
+                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                    <input matInput  [formControlName]="fieldConfig.key"  style="color: #888; " readonly />
+                    <mat-icon *ngIf="this.form.get(fieldConfig.key).value==''" matSuffix (click)="fileInput.click()">folder</mat-icon>
+                    <mat-icon matSuffix (click)="clearFile(fieldConfig.key)"
+                        *ngIf="this.form.get(fieldConfig.key).value!='' && this.form.get(fieldConfig.key).value!=null && this.form.get(fieldConfig.key).value!=undefined ">clear</mat-icon>
+                    <input type="file" placeholder="{{ fieldConfig?.placeholder }}" #fileInput (change)="onFileSelected($event,fieldConfig.key)" name="{{ fieldConfig.key }}" accept="{{fieldConfig?.accept ?? '.pdf,.jpg,.jpeg,.png'}}" style="display: none" />
+
+                    <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('required')">Ce champ est obligatoire</mat-error>
+                    <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('minlength')">La longueur minimun "{{ fieldConfig.validators.min }}"</mat-error>
+                    <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('maxlength')">Longueur maximum "{{ fieldConfig.validators.max }}".</mat-error>
+                    <mat-error *ngIf="form.get(fieldConfig.key)?.hasError('regex')">Format incorrect</mat-error>
+                    
+
+
+
+
+                  </mat-form-field>
+                 
+
+                  
+            </ng-container>
+
+                
+                
+        </ng-container>
+
+        <div class=" relative flex items-center mt-10 -mx-10 sm:-mx-12 py-4 pr-4 pl-1 sm:pr-12 sm:pl-7 border-t bg-gray-50 dark:bg-transparent">
+      
+            <button mat-button (click)="annuler()">
+                Annuler
+            </button>
+            <button class="px-6 ml-3" mat-flat-button  [disabled]="form.invalid" color="primary" type="submit">Enregistrer 
+
+                <mat-progress-spinner
+                *ngIf="form.invalid"
+                [diameter]="24"
+                [mode]="'indeterminate'">
+            </mat-progress-spinner>
+            </button>
+          
+        </div>
+    </div>
+        <!-- Actions -->
+        <!-- <div class="relative flex flex-col flex-auto items-center"> -->
+           
+    <!-- </div> -->
+      
+    </form>
+</div>
+</div>
+</div>
+</div>

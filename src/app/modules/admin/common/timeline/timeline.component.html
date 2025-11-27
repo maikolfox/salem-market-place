@@ -1,0 +1,28 @@
+<div class="relative max-w-2xl mx-auto py-6">
+    <div class="absolute inset-y-0 left-1/2 w-1 bg-gradient-to-b from-blue-500 to-emerald-500 rounded transform -translate-x-1/2 shadow-sm"></div>
+    <div class="relative flex mb-6 animate-slide-in"
+         *ngFor="let event of events; let i = index"
+         [ngClass]="{'flex-row-reverse': i % 2 === 0, 'animate-delay-200': i % 2 !== 0, 'animate-delay-400': i % 2 === 0}">
+        <div class="timeline-date absolute top-1/2 w-32 text-center text-xs font-medium text-gray-500 transform -translate-y-1/2"
+             [ngClass]="{'right-[55%]': i % 2 !== 0, 'left-[55%]': i % 2 === 0}">
+            {{ event.date | date: 'MMM dd yyyy à hh:mm:ss' }}
+        </div>
+        <div class="relative bg-white p-4 rounded-md shadow-md w-[45%] hover:-translate-y-1 hover:shadow-lg transition-all duration-300 group">
+            <div class="absolute top-1/2 -right-7 w-6 h-0.5 bg-blue-500 transform -translate-y-1/2"
+                 [ngClass]="{'-right-7': i % 2 !== 0, '-left-7': i % 2 === 0}"></div>
+            <div class="absolute top-1/2 -right-3 w-4 h-4 bg-blue-500 rounded-full border-2 border-white transform -translate-y-1/2 shadow-sm"
+                 [ngClass]="{'-right-3': i % 2 !== 0, '-left-3': i % 2 === 0}"></div>
+            <div class="flex flex-col gap-2">
+                <h3 class="text-sm font-semibold text-gray-900">Auteur: {{ event.auteur }}</h3>
+                <article class="text-wrap">
+                    <p class="text-xs text-gray-600">Commentaire: {{ event.commentaire || 'N/A' }}</p>
+                </article>
+                <span class="status-badge inline-flex items-center gap-1 text-xs font-medium px-2 py-1 rounded-full"
+                      [ngClass]="getStatusClass(event.status)">
+                    <mat-icon class="w-3.5 h-3.5 text-inherit !text-[14px] !leading-[14px]">{{ getStatusIcon(event.status) }}</mat-icon>
+                    Statut: {{ event.status }}
+                </span>
+            </div>
+        </div>
+    </div>
+</div>

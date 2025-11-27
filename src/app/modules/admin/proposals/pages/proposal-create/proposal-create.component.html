@@ -1,0 +1,31 @@
+<div class="proposal-create-container p-6">
+  <!-- Header -->
+  <div class="mb-6">
+    <h1 class="text-3xl font-bold text-gray-900">Créer une proposition de financement</h1>
+    <p class="text-gray-600 mt-2">Formulez votre proposition pour cette opportunité</p>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading && !loan" class="flex justify-center py-12">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+    {{ error }}
+  </div>
+
+  <!-- Form -->
+  <div *ngIf="loan && !loading" class="max-w-3xl mx-auto">
+    <mat-card>
+      <mat-card-content class="p-6">
+        <app-proposal-form
+          [loan]="loan"
+          (save)="onSave($event)"
+          (cancel)="onCancel()">
+        </app-proposal-form>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>
+

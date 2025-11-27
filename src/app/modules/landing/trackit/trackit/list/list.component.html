@@ -1,0 +1,47 @@
+<section class="py-4 sm:py-8 md:py-12" style="overflow-x: hidden; width: 100%; max-width: 100vw;">
+  <!-- Account Not Found - Single Card Centered -->
+  <div *ngIf="accountNotFound" class="fixed inset-0 flex items-center justify-center z-10 bg-gray-50 px-4">
+    <div class="w-full max-w-md">
+      <mat-card class="bg-white rounded-xl shadow-md p-6 sm:p-12">
+        <div class="flex flex-col items-center justify-center text-center">
+          <mat-icon class="text-gray-400 mb-4 sm:mb-6" style="font-size: 60px; width: 60px; height: 60px;" [style.font-size.px]="60" [style.width.px]="60" [style.height.px]="60">account_circle</mat-icon>
+          <h3 class="text-lg sm:text-xl md:text-2xl font-semibold text-gray-700 px-2">Compte Salem inexistant</h3>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- Normal View - Profile and Table -->
+  <div *ngIf="!accountNotFound" class="container mx-auto px-2 sm:px-4 md:px-6 lg:px-8" style="max-width: 100%; overflow-x: hidden;">
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4 sm:mb-6 gap-2 sm:gap-4">
+      <h2 class="text-xl sm:text-2xl md:text-3xl font-bold text-gray-900">Compte Salem</h2>
+    </div>
+
+    <!-- Profile Card -->
+    <app-trackit-profile-card 
+      [profile]="accountProfile"
+      [photoUrl]="photoUrl"
+      [loading]="profileLoading"
+      [error]="profileError"
+      [profileFields]="profileFields">
+    </app-trackit-profile-card>
+
+    <!-- Table Data Component -->
+    <div class="bg-white rounded-xl shadow-md p-3 sm:p-4 md:p-6 mt-4 sm:mt-6 w-full overflow-x-auto" style="max-width: 100%;">
+      <h3 class="text-lg sm:text-xl font-bold text-gray-900 mb-3 sm:mb-4">Campagne(s)</h3>
+      <app-table-data 
+        [endpoint]="endpoint"
+        [displayedColumns]="_displayedColumns" 
+        [dataStructure]="dataStructure" 
+        [filterObject]="_filterObject"
+        [idRow]="'id'"
+        [canClick]="false"
+        [dataKey]="'datas'"
+        [lastEvaluatedKeyAttribute]="''"
+        [title]="''"
+        [serverSideLoad]="true">
+      </app-table-data>
+    </div>
+  </div>
+</section>

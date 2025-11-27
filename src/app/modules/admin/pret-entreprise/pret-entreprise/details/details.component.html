@@ -1,0 +1,105 @@
+<div class="flex flex-col w-full">
+    <div class="relative flex flex-col flex-auto items-center">
+        <div class="w-full max-w-3xl">
+            <div class="flex flex-col space-y-4">
+                <!-- Header -->
+                <div class="pl-2 relative w-full h-15 sm:h-15">
+                    <div class="pt-4">
+                        <div class="text-xl font-extrabold tracking-tight leading-none "></div>
+                        <div class="flex items-center">
+                            <div class="w-100 flex-initial">
+                                <div class="font-bold text-600 text-xl">N°: {{response.id}}</div>
+                                <div class="font-medium text-sm">{{response.formType}}</div>
+                            </div>
+                            <div class="flex-auto"> 
+                                <!-- TODO DYNAMIC STATUS -->
+                                <span  [ngClass]="{statusClass: true, 'text-basic': true}">
+                                    {{ statusFormatMap[response.status].libelle }}
+                                </span>
+                            </div>
+                            <div>
+                                <a mat-icon-button [matTooltip]="'Fermer'" class="mr-4" (click)="close()">
+                                    <mat-icon color="primary"
+                                        svgIcon='heroicons_outline:chevron-right'>
+                                    </mat-icon>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class=" relative w-full h-15 sm:h-15 bg-gray-100">
+                    <div class="flex items-center justify-between w-full max-w-3xl mx-auto pt-4">
+                        <div class="text-xl font-extrabold tracking-tight leading-none ml-4">Détails du dossier</div>
+
+                    </div>
+                </div>
+                <mat-tab-group>
+                    <mat-tab label="Détails" class="mat-tab-label">
+                        <div class="ml-auto space-x-5 flex justify-end items-end mb-8">
+                            <!-- <button mat-icon-button [matTooltip]="'Modifier'"  (click)="handleButtonClick(editActionConfirmation)" aria-label="Modifier le dossier">
+                                <mat-icon svgIcon="heroicons_solid:pencil"></mat-icon>
+                            </button> -->
+
+                            
+                            <button mat-icon-button color="primary" [disabled]="response.status === 'COLLECTE_EN_COURS' || response.status === 'VALIDE'  || response.status === 'REJETE' " [matTooltip]="'Valider'"  (click)="handleButtonClick(validateActionConfirmation)" aria-label="Valider le dossier">
+                                <mat-icon svgIcon="heroicons_outline:check-circle"  ></mat-icon>
+                            </button>
+
+                            <button mat-icon-button [matTooltip]="'Rejeter'"  [disabled]="response.status === 'VALIDE' || response.status === 'REJETE' && response.status !== 'COLLECTE_TERMINEE'" color="warn" (click)="handleButtonClick(rejectActionConfirmation)" aria-label="Supprimer le dossier">
+                                <mat-icon svgIcon="heroicons_solid:x"></mat-icon>
+                            </button>
+
+
+                        </div>
+                        
+                        <!-- En-tête -->
+                        <div class="pl-2 pr-2 py-1 sm:p-6 sm:pt-0 space-y-2">
+                            <div *ngFor="let field of staticDatas" class="flex justify-between border-b pb-1">
+                                <div class="font-medium text-gray-600">{{ field.label }}</div>
+                                <div class="text-gray-900">{{ field.value }}</div>
+                            </div>
+                        </div>
+
+                        <!-- Progressions -->
+                        <div class="px-6 py-2 space-y-2">
+                            <ng-container *ngFor="let item of response.data; let i = index">
+                                <div class="border rounded">
+                                    <button (click)="toggle(i)"
+                                        class="w-full flex justify-between px-4 py-2 bg-primary-100 hover:bg-primary-200 text-left text-primary-900 rounded-t">
+                                        <span>{{ item.progression || 'Progression' }}</span>
+                                        <mat-icon class="transition-transform"
+                                            [ngClass]="{ 'rotate-180': openIndex === i }">expand_more</mat-icon>
+                                    </button>
+
+                                    <div *ngIf="openIndex === i" class="px-4 py-2 bg-white space-y-2">
+                                        <ng-container *ngFor="let field of item.progressionData">
+                                            <div class="flex justify-between border-b pb-1">
+                                                <div class="font-medium text-gray-600">{{ field.label }}</div>
+                                                <div class="text-gray-900">{{ field.value }}</div>
+                                            </div>
+                                            <!-- <div *ngFor="let field of staticDatas" class="flex justify-between border-b pb-1">
+                                        <div class="font-medium text-gray-600">{{ field.label }}</div>
+                                        <div class="text-gray-900">{{ field.value }}</div>
+                                    </div> -->
+                                        </ng-container>
+                                    </div>
+                                </div>
+                            </ng-container>
+                        </div>
+                    </mat-tab>
+                    <mat-tab label="Journal d'activité" class="mat-tab-label">
+                        <app-timeline [events]="response.actions"></app-timeline>
+                    </mat-tab>
+                    <mat-tab label="Historique validation" class="mat-tab-label">
+                        <app-timeline [events]="response.actions"></app-timeline>
+                    </mat-tab>
+
+                </mat-tab-group>
+
+
+
+
+            </div>
+        </div>
+    </div>
+</div>

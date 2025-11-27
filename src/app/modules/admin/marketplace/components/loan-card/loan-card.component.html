@@ -1,0 +1,92 @@
+<mat-card class="loan-card hover:shadow-lg transition-shadow">
+  <mat-card-header>
+    <mat-icon mat-card-avatar class="text-blue-600">business</mat-icon>
+    <div class="flex-1">
+      <div class="flex items-center justify-between">
+        <mat-card-title class="text-lg font-semibold">
+          {{ loan.secteurActivite }}
+        </mat-card-title>
+        <!-- Point de statut en haut à droite -->
+        <span class="w-2.5 h-2.5 rounded-full ml-2"
+              [ngClass]="{
+                'bg-green-500': loan.marketplaceStatus === 'DISPONIBLE',
+                'bg-orange-500': loan.marketplaceStatus === 'EN_NEGOCIATION',
+                'bg-gray-400': loan.marketplaceStatus !== 'DISPONIBLE' && loan.marketplaceStatus !== 'EN_NEGOCIATION'
+              }">
+        </span>
+      </div>
+      <mat-card-subtitle>
+
+        <a 
+          *ngIf="getIdClient()" 
+          (click)="onViewClient($event)"
+          class="font-medium text-primary hover:underline cursor-pointer"
+          [title]="'Voir les détails du client ' + getIdClient()">
+          {{ getIdClient() }}
+        </a>
+        <span *ngIf="!getIdClient()" class="font-medium text-gray-400">-</span>
+      </mat-card-subtitle>
+    </div>
+  </mat-card-header>
+
+  <mat-card-content class="mt-4 space-y-3">
+    <!-- Scoring -->
+    <div class="scoring-section">
+      <div class="flex justify-between items-center mb-1">
+        <span class="text-sm text-gray-600">Score de crédit</span>
+        <span class="text-sm font-bold" [ngClass]="getScoringColor(loan.scoring)">
+          {{ loan.scoring }}/100
+        </span>
+      </div>
+      <mat-progress-bar 
+        mode="determinate" 
+        [value]="loan.scoring"
+        [color]="getScoringProgressColor(loan.scoring)">
+      </mat-progress-bar>
+    </div>
+
+    <!-- Montant finançable -->
+    <div class="montant-section p-3 bg-blue-50 rounded-lg">
+      <div class="text-sm text-gray-600 mb-1">Montant finançable</div>
+      <div class="text-2xl font-bold text-primary">
+        {{ loan.montantFinancable | number:'1.0-0' }} FCFA
+      </div>
+    </div>
+
+    <!-- Informations supplémentaires -->
+    <div class="space-y-2">
+      <div class="flex justify-between items-center text-sm text-gray-600">
+        <span class="flex items-center">
+          <mat-icon class="loan-card__icon">calendar_today</mat-icon>
+          <span class="ml-1">Date ajout</span>
+        </span>
+        <span class="font-medium">{{ loan.dateDisponibilite | date:'short' }}</span>
+      </div>
+      <div class="flex justify-between items-center text-sm text-gray-600">
+        <span class="flex items-center">
+          <mat-icon class="loan-card__icon">description</mat-icon>
+          <span class="ml-1">Proposition(s) reçue(s)</span>
+        </span>
+        <span class="font-bold text-primary text-xl">{{ loan.proposalNumber || '-' }}</span>
+      </div>
+    </div>
+  </mat-card-content>
+
+  <mat-card-actions class="flex justify-between gap-2 p-4">
+    <button mat-stroked-button 
+            (click)="onViewDetails(); $event.stopPropagation()"
+            class="flex-1">
+      <mat-icon>visibility</mat-icon>
+      <span class="ml-1">Voir détails</span>
+    </button>
+    <button mat-raised-button 
+            color="primary" 
+            (click)="onMakeProposal(); $event.stopPropagation()"
+            [disabled]="(loan.proposalNumber || 0) >= 5"
+            class="flex-1">
+      <mat-icon>add</mat-icon>
+      <span class="ml-1">Financer</span>
+    </button>
+  </mat-card-actions>
+</mat-card>
+

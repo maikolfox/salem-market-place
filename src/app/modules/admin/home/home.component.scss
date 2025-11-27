@@ -1,0 +1,34 @@
+.filter-column {
+  width: 256px;
+  transition: width 0.3s ease, margin 0.3s ease;
+  overflow: hidden;
+}
+
+.filter-column.closed {
+  width: 0;
+  margin-right: 0;
+  padding: 0;
+}
+
+.loan-demand {
+  flex: 1;
+  transition: flex 0.3s ease;
+}
+
+@media (max-width: 640px) {
+  .filter-column {
+    width: 100%;
+    position: absolute;
+    z-index: 10;
+    height: auto;
+  }
+  .filter-column.closed {
+    width: 0;
+  }
+  .loan-demand {
+    margin-left: 0;
+  }
+  .filter-open {
+    grid-template-columns: 1fr;
+  }
+}

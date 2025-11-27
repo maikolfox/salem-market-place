@@ -1,0 +1,43 @@
+<div class="card-container">
+    <div class="salem-card">
+        <div class="brand">
+            <div class="logo">
+                <span>S</span>
+            </div>
+            <span class="brand-name">Salem</span>
+        </div>
+        <div class="content">
+            <div class="left">
+                <div class="field">
+                    <span class="label">Nom :</span>
+                    <span class="value">{{ data.nom?.toUpperCase() }}</span>
+                </div>
+                <div class="field">
+                    <span class="label">Prénom :</span>
+                    <span class="value">{{ data.prenom.toUpperCase() }}</span>
+                </div>
+                <div class="field">
+                    <span class="label">Localité :</span>
+                    <span class="value">{{ data.localite?.toUpperCase() }}</span>
+                </div>
+                <div class="field">
+                    <span class="label">Coopérative :</span>
+                    <!-- <span class="value">{{ data.cooperative || 'Indépendant' }}</span> -->
+                </div>
+            </div>
+            <div class="right">
+                <div class="qr-wrapper">
+                    <img class="qr" [src]="qrDataUrl" alt="QR Code">
+                </div>
+            </div>
+        </div>
+        <!-- <div class="action-buttons">
+            <button mat-button (click)="printCard(data)">
+                <mat-icon>print</mat-icon> Imprimer
+            </button>
+        </div> -->
+        <!-- <div class="salem-id">
+            Salem ID: {{ data.salemId || '02483' }}
+        </div> -->
+    </div>
+</div>

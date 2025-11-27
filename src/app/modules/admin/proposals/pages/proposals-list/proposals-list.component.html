@@ -1,0 +1,139 @@
+<div class="proposals-list-container p-6">
+  <!-- Header -->
+  <div class="mb-6 flex justify-between items-center">
+    <div>
+      <h1 class="text-3xl font-bold text-gray-900">Mes Propositions de Financement</h1>
+      <p class="text-gray-600 mt-2">Gérez vos propositions de financement</p>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <div class="mb-6 flex gap-2">
+    <button 
+      mat-raised-button 
+      [color]="selectedStatus === null ? 'primary' : 'basic'"
+      (click)="onStatusFilter(null)">
+      Toutes
+    </button>
+    <button 
+      *ngFor="let status of statusOptions"
+      mat-raised-button 
+      [color]="selectedStatus === status ? 'primary' : 'basic'"
+      (click)="onStatusFilter(status)">
+      {{ status }}
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex justify-center py-12">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+    {{ error }}
+  </div>
+
+  <!-- Empty state -->
+  <div *ngIf="!loading && proposals.length === 0" class="text-center py-12">
+    <mat-icon class="text-gray-400 text-6xl">description</mat-icon>
+    <p class="text-gray-600 mt-4">Aucune proposition trouvée</p>
+    <p class="text-gray-500 text-sm">Consultez le marketplace pour faire une proposition</p>
+    <button mat-raised-button color="primary" class="mt-4" routerLink="/marketplace/loans">
+      <mat-icon>search</mat-icon>
+      Parcourir les opportunités
+    </button>
+  </div>
+
+  <!-- Table -->
+  <mat-card *ngIf="!loading && proposals.length > 0">
+    <table mat-table [dataSource]="proposals" class="w-full">
+      <!-- ID Column -->
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef class="font-semibold"> ID </th>
+        <td mat-cell *matCellDef="let proposal" class="text-sm"> 
+          {{ proposal.id.substring(0, 12) }}... 
+        </td>
+      </ng-container>
+
+      <!-- Secteur Column -->
+      <ng-container matColumnDef="secteurActivite">
+        <th mat-header-cell *matHeaderCellDef class="font-semibold"> Secteur </th>
+        <td mat-cell *matCellDef="let proposal"> {{ proposal.secteurActivite }} </td>
+      </ng-container>
+
+      <!-- Montant Column -->
+      <ng-container matColumnDef="propositionFinancement">
+        <th mat-header-cell *matHeaderCellDef class="font-semibold"> Montant proposé </th>
+        <td mat-cell *matCellDef="let proposal"> 
+          {{ proposal.propositionFinancement | number:'1.0-0' }} FCFA 
+        </td>
+      </ng-container>
+
+      <!-- Taux Column -->
+      <ng-container matColumnDef="tauxInteret">
+        <th mat-header-cell *matHeaderCellDef class="font-semibold"> Taux </th>
+        <td mat-cell *matCellDef="let proposal"> {{ proposal.tauxInteret }}% </td>
+      </ng-container>
+
+      <!-- Durée Column -->
+      <ng-container matColumnDef="duree">
+        <th mat-header-cell *matHeaderCellDef class="font-semibold"> Durée </th>
+        <td mat-cell *matCellDef="let proposal"> {{ proposal.duree }} mois </td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef class="font-semibold"> Statut </th>
+        <td mat-cell *matCellDef="let proposal">
+          <app-proposal-status-badge [status]="proposal.status"></app-proposal-status-badge>
+        </td>
+      </ng-container>
+
+      <!-- Date Column -->
+      <ng-container matColumnDef="dateCreation">
+        <th mat-header-cell *matHeaderCellDef class="font-semibold"> Date de création </th>
+        <td mat-cell *matCellDef="let proposal"> 
+          {{ proposal.dateCreation | date:'short' }} 
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef class="font-semibold"> Actions </th>
+        <td mat-cell *matCellDef="let proposal">
+          <button mat-icon-button [matMenuTriggerFor]="menu" matTooltip="Actions">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="onView(proposal)">
+              <mat-icon>visibility</mat-icon>
+              <span>Voir</span>
+            </button>
+            <button mat-menu-item (click)="onEdit(proposal)" [disabled]="!canEdit(proposal)">
+              <mat-icon>edit</mat-icon>
+              <span>Modifier</span>
+            </button>
+            <button mat-menu-item (click)="onValidate(proposal)" [disabled]="!canValidate(proposal)">
+              <mat-icon>check_circle</mat-icon>
+              <span>Valider</span>
+            </button>
+            <button mat-menu-item (click)="onDelete(proposal)" [disabled]="!canDelete(proposal)">
+              <mat-icon>delete</mat-icon>
+              <span>Supprimer</span>
+            </button>
+          </mat-menu>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="hover:bg-gray-50 cursor-pointer"></tr>
+    </table>
+  </mat-card>
+
+  <!-- Results count -->
+  <div *ngIf="proposals.length > 0" class="text-center mt-6 text-gray-600">
+    {{ proposals.length }} proposition(s) affichée(s)
+  </div>
+</div>
+

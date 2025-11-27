@@ -1,0 +1,724 @@
+<div class="container w-full p-6 bg-gray-50 dark:bg-gray-800" [formGroup]="formWorkflowForm">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+    <h1 class="text-2xl font-bold tracking-tight text-gray-900 dark:text-gray-100">Création de Formulaire</h1>
+    <button
+      mat-icon-button
+      [matTooltip]="'Fermer'"
+      (click)="closeForm()"
+      aria-label="Fermer le formulaire"
+    >
+      <mat-icon
+        class="text-gray-600 dark:text-gray-300"
+        [svgIcon]="'heroicons_outline:x'"
+      ></mat-icon>
+    </button>
+  </div>
+
+  <!-- Alert -->
+  <fuse-alert *ngIf="showAlert"
+    class="my-4"
+    [appearance]="'outline'"
+    [showIcon]="true"
+    [type]="alert.type"
+    [dismissible]="true"
+    [dismissed]="false"
+    [@shake]="alert.type === 'error'">
+    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ alert.message }}</span>
+  </fuse-alert>
+
+  <!-- Main Form Configuration -->
+  <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm p-6 mb-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="form-group">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nom du formulaire</label>
+        <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+          <input
+            matInput
+            class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+            formControlName="nom"
+            required
+            autocomplete="off"
+          >
+        </mat-form-field>
+      </div>
+      <div class="form-group">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+        <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+          <input
+            matInput
+            class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+            formControlName="description"
+            required
+            autocomplete="off"
+          >
+        </mat-form-field>
+      </div>
+      <div class="form-group">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Bénéficiaire</label>
+        <mat-select
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+          formControlName="formType"
+          required
+        >
+          <mat-option value="PRET_ENTREPRISE">BUSINESS</mat-option>
+          <mat-option value="PRET_PARTICULIER">PRET_PARTICULIER</mat-option>
+        </mat-select>
+      </div>
+      <div class="form-group">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Secteur Activité</label>
+        <mat-select
+          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+          formControlName="secteurActivite"
+          required
+        >
+          <mat-option *ngFor="let type of secteurActivites" [value]="type">{{type}}</mat-option>
+        </mat-select>
+      </div>
+      <div class="form-group">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Version</label>
+        <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+          <input
+            matInput
+            class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+            maxlength="5"
+            formControlName="version"
+            placeholder="1.0.0"
+            autocomplete="off"
+          >
+        </mat-form-field>
+      </div>
+      <div class="form-group" *ngIf="formWorkflowForm.get('secteurActivite')?.value === 'AUTRE'">
+        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Autre Secteur d'activité</label>
+        <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+          <input
+            matInput
+            class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+            max="50"
+            formControlName="autreSecteurActivite"
+            [required]="formWorkflowForm.get('secteurActivite')?.value === 'AUTRE'"
+            autocomplete="off"
+          >
+        </mat-form-field>
+      </div>
+      <div class="form-check flex items-center">
+        <input
+          type="checkbox"
+          class="h-5 w-5 text-blue-500 border-2 border-gray-300 rounded  dark:bg-gray-700 dark:border-gray-500 dark:focus:ring-offset-gray-800 transition-all duration-200 ease-in-out"
+          formControlName="statut"
+          id="formStatus"
+        >
+        <label class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300" for="formStatus">Actif</label>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form Workflows -->
+  <div formArrayName="formWorkflows">
+    <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm mb-6" *ngFor="let workflow of formWorkflows.controls; let i = index" [formGroupName]="i">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200 dark:border-gray-600">
+        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">Collecte #{{i + 1}}</h3>
+        <button type="button" class="p-2 text-gray-600  transition-colors" (click)="removeWorkflow(i)" matTooltip="Supprimer le workflow" [disabled]="formWorkflows.length == 1">
+          <mat-icon class="!w-5 !h-5" [ngClass]="{'text-red-600': formWorkflows.length > 1, 'text-gray-400': formWorkflows.length == 1}">delete</mat-icon>
+        </button>
+      </div>
+      <div class="p-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="form-group">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Titre</label>
+            <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+              <input
+                matInput
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                formControlName="libelle"
+                required
+                autocomplete="off"
+              >
+            </mat-form-field>
+          </div>
+          <div class="form-group">
+            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+            <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+              <input
+                matInput
+                class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                formControlName="description"
+                required
+                autocomplete="off"
+              >
+            </mat-form-field>
+          </div>
+          <div class="form-check flex items-center">
+            <input
+              type="checkbox"
+              class="h-5 w-5 text-blue-500 border-2 border-gray-300 rounded  dark:bg-gray-700 dark:border-gray-500 dark:focus:ring-offset-gray-800 transition-all duration-200 ease-in-out"
+              formControlName="isActive"
+              id="workflowActive{{i}}"
+            >
+            <label class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300" for="workflowActive{{i}}">Actif</label>
+          </div>
+        </div>
+
+        <!-- Steps -->
+        <div class="mt-6">
+          <h4 class="text-md font-semibold text-gray-900 dark:text-gray-100 mb-4">Étapes</h4>
+          <div formArrayName="steps">
+            <div class="bg-gray-50 dark:bg-gray-800 rounded-lg shadow-sm mb-4 p-4" *ngFor="let step of getSteps(i).controls; let j = index" [formGroupName]="j">
+              <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-600 pb-3 mb-4">
+                <h5 class="text-base font-medium text-gray-900 dark:text-gray-100">Étape #{{step.get('numero')?.value}}: {{step.get('title')?.value || 'Nouvelle étape'}}</h5>
+                <button type="button" class="p-2 text-gray-600  transition-colors" (click)="removeStep(i, j)" matTooltip="Supprimer l'étape">
+                  <mat-icon class="!w-5 !h-5 text-red-600 hover:text-red-800">delete</mat-icon>
+                </button>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="form-group">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Titre</label>
+                  <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                    <input
+                      matInput
+                      class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                      formControlName="title"
+                      required
+                      autocomplete="off"
+                    >
+                  </mat-form-field>
+                </div>
+                <div class="form-group">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Numéro d'ordre</label>
+                  <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                    <input
+                      matInput
+                      type="number"
+                      class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                      formControlName="numero"
+                      required
+                      autocomplete="off"
+                    >
+                  </mat-form-field>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4" formGroupName="stepScoring">
+                <div class="form-group">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Poids étape</label>
+                  <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                    <input
+                      matInput
+                      type="number"
+                      step="0.1"
+                      class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                      formControlName="weight"
+                      required
+                      autocomplete="off"
+                    >
+                  </mat-form-field>
+                </div>
+                <div class="form-group">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Scoring requis</label>
+                  <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                    <input
+                      matInput
+                      type="number"
+                      class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                      formControlName="requiredScore"
+                      required
+                      autocomplete="off"
+                    >
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <!-- Fields -->
+              <h5 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mt-6 mb-4">Champs</h5>
+              <div class="fields-container" formArrayName="fields">
+                <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm mb-4 p-4" *ngFor="let field of getFields(i, j).controls; let k = index" [formGroupName]="k">
+                  <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-600 pb-3 mb-4">
+                    <h6 class="text-sm font-medium text-gray-900 dark:text-gray-100">Champ #{{k + 1}}</h6>
+                    <button type="button" class="p-2 text-gray-600  transition-colors" (click)="removeField(i, j, k)" matTooltip="Supprimer le champ">
+                      <mat-icon class="!w-5 !h-5 text-red-600 hover:text-red-800">delete</mat-icon>
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Type de champ</label>
+                      <select
+                        class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                        formControlName="fieldType"
+                        required
+                      >
+                        <option *ngFor="let type of fieldTypesWithLabels" [value]="type.value">{{type.label}}</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Libellé</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="label"
+                          required
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nom logique</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="keyJson"
+                          required
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+                    <div class="form-check flex items-center">
+                      <input
+                        type="checkbox"
+                        class="h-5 w-5 text-blue-500 border-2 border-gray-300 rounded  dark:bg-gray-700 dark:border-gray-500 dark:focus:ring-offset-gray-800 transition-all duration-200 ease-in-out"
+                        formControlName="required"
+                        id="required{{i}}{{j}}{{k}}"
+                      >
+                      <label class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300" for="required{{i}}{{j}}{{k}}">Requis</label>
+                    </div>
+                    <div class="form-check flex items-center">
+                      <input
+                        type="checkbox"
+                        class="h-5 w-5 text-blue-500 border-2 border-gray-300 rounded  dark:bg-gray-700 dark:border-gray-500 dark:focus:ring-offset-gray-800 transition-all duration-200 ease-in-out"
+                        formControlName="excludeFromScoring"
+                        id="exclude{{i}}{{j}}{{k}}"
+                      >
+                      <label class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300" for="exclude{{i}}{{j}}{{k}}">Exclure du Scoring</label>
+                    </div>
+                    <div class="form-group" *ngIf="!field.get('excludeFromScoring')?.value">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Poids scoring</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          type="number"
+                          step="0.1"
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="scoringWeight"
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4" formGroupName="validation">
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Longueur minimum</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          type="number"
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="min"
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Longeur maximum</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          type="number"
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="max"
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Message d'erreur</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="message"
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                  </div>
+                  <div *ngIf="field.get('fieldType')?.value === 'SELECT' || field.get('fieldType')?.value === 'RADIO'  " class="mt-4">
+                    <h6 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Options</h6>
+                    <div class="options-container" formArrayName="options">
+                      <div class="bg-gray-50 dark:bg-gray-800 rounded-lg shadow-sm mb-3 p-4" *ngFor="let option of getFieldOptions(field).controls; let l = index" [formGroupName]="l">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                          <div class="form-group">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Libellé (valeur affichée)</label>
+                            <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                              <input
+                                matInput
+                                class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                                formControlName="label"
+                                required
+                                autocomplete="off"
+                              >
+                            </mat-form-field>
+                          </div>
+                          <div class="form-group">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Valeur (valeur réelle)</label>
+                            <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                              <input
+                                matInput
+                                class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                                formControlName="value"
+                                required
+                                autocomplete="off"
+                              >
+                            </mat-form-field>
+                          </div>
+                          <div class="form-group">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Score</label>
+                            <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                              <input
+                                matInput
+                                type="number"
+                                class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                                formControlName="score"
+                                autocomplete="off"
+                              >
+                            </mat-form-field>
+                          </div>
+                          <div class="flex items-end">
+                            <button type="button" class="py-5 text-gray-600   transition-colors" (click)="removeFieldOption(field, l)">
+                               <mat-icon class="!w-5 !h-5 text-red-600 hover:text-red-800">delete</mat-icon>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <button type="button" class="mt-2 px-4 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-700 rounded-md" (click)="addFieldOption(field)">
+                        Ajouter une Option
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="mt-2 px-4 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-700 rounded-md" (click)="addField(i, j)">
+                  Ajouter un Champ
+                </button>
+              </div>
+            </div>
+            <button type="button" class="mt-2 px-4 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-700 rounded-md" (click)="addStep(i)">
+              Ajouter une Étape
+            </button>
+          </div>
+
+          <!-- Scoring Configuration -->
+          <div class="mt-6" formGroupName="scoring">
+            <h4 class="text-md font-semibold text-gray-900 dark:text-gray-100 mb-4">Configuration du Scoring</h4>
+            <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm p-4">
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="form-group">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Scoring ID</label>
+                  <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                    <input
+                      matInput
+                      class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                      formControlName="id"
+                      required
+                      autocomplete="off"
+                    >
+                  </mat-form-field>
+                </div>
+                <div class="form-group">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Libellé</label>
+                  <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                    <input
+                      matInput
+                      class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                      formControlName="name"
+                      required
+                      autocomplete="off"
+                    >
+                  </mat-form-field>
+                </div>
+                <div class="form-group">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+                  <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                    <input
+                      matInput
+                      class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                      formControlName="description"
+                      required
+                      autocomplete="off"
+                    >
+                  </mat-form-field>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4" formGroupName="scoreRange">
+                <div class="form-group">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Min Score</label>
+                  <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                    <input
+                      matInput
+                      type="number"
+                      class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                      formControlName="min"
+                      required
+                      autocomplete="off"
+                    >
+                  </mat-form-field>
+                </div>
+                <div class="form-group">
+                  <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Max Score</label>
+                  <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                    <input
+                      matInput
+                      type="number"
+                      class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                      formControlName="max"
+                      required
+                      autocomplete="off"
+                    >
+                  </mat-form-field>
+                </div>
+              </div>
+              <div class="form-check flex items-center mt-4">
+                <input
+                  type="checkbox"
+                  class="h-5 w-5 text-blue-500 border-2 border-gray-300 rounded  dark:bg-gray-700 dark:border-gray-500 dark:focus:ring-offset-gray-800 transition-all duration-200 ease-in-out"
+                  formControlName="isActive"
+                  id="scoringActive{{i}}"
+                >
+                <label class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300" for="scoringActive{{i}}">Actif</label>
+              </div>
+
+              <!-- Scoring Rules -->
+              <h5 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mt-6 mb-4">Critères</h5>
+              <div class="rules-container" formArrayName="rules">
+                <div class="bg-gray-50 dark:bg-gray-800 rounded-lg shadow-sm mb-4 p-4" *ngFor="let rule of getRules(i).controls; let m = index" [formGroupName]="m">
+                  <div class="flex items-center justify-between border-b border-gray-200 dark:border-gray-600 pb-3 mb-4">
+                    <h6 class="text-sm font-medium text-gray-900 dark:text-gray-100">Critère #{{m + 1}}</h6>
+                    <button type="button" class="p-2 text-gray-600  transition-colors" (click)="removeRule(i, m)" matTooltip="Supprimer le critère">
+                      <mat-icon class="!w-5 !h-5 text-red-600 hover:text-red-800">delete</mat-icon>
+                    </button>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">ID critère</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="id"
+                          required
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nom</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="name"
+                          required
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Type</label>
+                      <select
+                        class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                        formControlName="type"
+                        required
+                      >
+                        <option value="FORMULA">Formule</option>
+                        <option value="CONDITION_BASED">Conditionnelle</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-4">
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Priorité</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          type="number"
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="priority"
+                          required
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Poids</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          type="number"
+                          step="0.1"
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="weight"
+                          required
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                    <div class="form-group">
+                      <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Description</label>
+                      <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                        <input
+                          matInput
+                          class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                          formControlName="description"
+                          autocomplete="off"
+                        >
+                      </mat-form-field>
+                    </div>
+                  </div>
+                  <div class="form-check flex items-center mt-4">
+                    <input
+                      type="checkbox"
+                      class="h-5 w-5 text-blue-500 border-2 border-gray-300 rounded  dark:bg-gray-700 dark:border-gray-500 dark:focus:ring-offset-gray-800 transition-all duration-200 ease-in-out"
+                      formControlName="isActive"
+                      id="ruleActive{{i}}{{m}}"
+                    >
+                    <label class="ml-2 text-sm font-medium text-gray-700 dark:text-gray-300" for="ruleActive{{i}}{{m}}">Actif</label>
+                  </div>
+                  <div *ngIf="rule.get('type')?.value === 'FORMULA'" class="form-group mt-4">
+                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Formule</label>
+                    <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                      <input
+                        matInput
+                        class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                        formControlName="formula"
+                        required
+                        autocomplete="off"
+                      >
+                      <mat-hint class="text-xs text-gray-500 dark:text-gray-400">Utilisez les champs keyJson pour composer la formule (e.g., min(100, max(0, (40 - abs(ageField - 35)) * 2.5))</mat-hint>
+                    </mat-form-field>
+                  </div>
+                  <div *ngIf="rule.get('type')?.value === 'CONDITION_BASED'" class="mt-4">
+                    <h6 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-3">Conditions</h6>
+                    <div class="conditions-container" formArrayName="conditions">
+                      <div class="bg-white dark:bg-gray-900 rounded-lg shadow-sm mb-3 p-4" *ngFor="let condition of getConditions(rule).controls; let n = index" [formGroupName]="n">
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+                          <div class="form-group">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">ID Condition</label>
+                            <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                              <input
+                                matInput
+                                class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                                formControlName="id"
+                                required
+                                autocomplete="off"
+                              >
+                            </mat-form-field>
+                          </div>
+                          <div class="form-group">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Nom</label>
+                            <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                              <input
+                                matInput
+                                class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                                formControlName="name"
+                                required
+                                autocomplete="off"
+                              >
+                            </mat-form-field>
+                          </div>
+                          <div class="form-group">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Json Key</label>
+                            <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                              <input
+                                matInput
+                                class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                                formControlName="fieldKey"
+                                required
+                                autocomplete="off"
+                              >
+                            </mat-form-field>
+                          </div>
+                          <div class="form-group">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Opérateur</label>
+                            <select
+                              class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                              formControlName="operator"
+                              required
+                            >
+                              <option *ngFor="let op of operators" [value]="op">{{op}}</option>
+                            </select>
+                          </div>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mt-4">
+                          <div class="form-group">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Valeur</label>
+                            <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                              <input
+                                matInput
+                                class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                                formControlName="value"
+                                autocomplete="off"
+                              >
+                              <mat-hint *ngIf="rule.get('operator')?.value === 'between'" class="text-xs text-gray-500 dark:text-gray-400">Entrez des valeurs séparées par des virgules pour l'opérateur 'between'</mat-hint>
+                            </mat-form-field>
+                          </div>
+                          <div class="form-group" formGroupName="scoreImpact">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Type d'impact</label>
+                            <select
+                              class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                              formControlName="type"
+                              required
+                            >
+                              <option *ngFor="let impact of scoreImpactTypes" [value]="impact">{{impact}}</option>
+                            </select>
+                          </div>
+                          <div class="form-group" formGroupName="scoreImpact">
+                            <label class="block text-sm font-medium text-gray-700 dark:text-gray-300">Valeur</label>
+                            <mat-form-field class="fuse-mat-dense fuse-mat-no-subscript w-full">
+                              <input
+                                matInput
+                                type="number"
+                                class="block w-full px-3 py-2 text-sm text-gray-900 bg-white border-2 border-gray-300 rounded-md dark:bg-gray-700 dark:text-gray-100 dark:border-gray-500 longueur minimale  transition-all duration-200 ease-in-out"
+                                formControlName="value"
+                                required
+                                autocomplete="off"
+                              >
+                            </mat-form-field>
+                          </div>
+                          <div class="flex items-end">
+                            <button type="button" class="w-full px-3 py-2 text-sm font-medium text-red-600 hover:text-red-800 bg-gray-100 dark:bg-gray-700 rounded-md" (click)="removeCondition(rule, n)">
+                              <mat-icon class="!w-5 !h-5 text-red-600 hover:text-red-800">delete</mat-icon>
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                      <button type="button" class="mt-2 px-4 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-700 rounded-md" (click)="addCondition(rule)">
+                        Ajouter une Condition
+                      </button>
+                    </div>
+                  </div>
+                </div>
+                <button type="button" class="mt-2 px-4 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-700 rounded-md" (click)="addRule(i)">
+                  Ajouter un Critère
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="px-4 py-2 text-sm font-medium text-white bg-gray-600 hover:bg-gray-700 rounded-md" (click)="addWorkflow()">
+      Ajouter une collecte
+    </button>
+  </div>
+
+  <!-- Footer -->
+  <div class="flex items-center justify-end mt-6 py-4 border-t border-gray-200 dark:border-gray-600 bg-gray-50 dark:bg-gray-800">
+    <button mat-button class="px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md">
+      Annuler
+    </button>
+    <button class="ml-3 px-4 py-2 text-sm font-medium text-white bg-primary hover:bg-primary-dark rounded-md" mat-flat-button (click)="onSubmit()" type="submit">
+      Enregistrer
+      <mat-progress-spinner *ngIf="formWorkflowForm.valid" [diameter]="24" [mode]="'indeterminate'"></mat-progress-spinner>
+    </button>
+  </div>
+</div>

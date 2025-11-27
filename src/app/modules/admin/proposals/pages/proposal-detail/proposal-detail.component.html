@@ -1,0 +1,162 @@
+<div class="proposal-detail-container p-6">
+  <!-- Header with back button -->
+  <div class="mb-6">
+    <button mat-button (click)="onBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Retour aux propositions
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex justify-center py-12">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+    {{ error }}
+  </div>
+
+  <!-- Proposal details -->
+  <div *ngIf="proposal && !loading" class="max-w-4xl mx-auto">
+    <!-- Main card -->
+    <mat-card class="mb-6">
+      <mat-card-header class="mb-4">
+        <mat-icon mat-card-avatar class="text-blue-600">description</mat-icon>
+        <mat-card-title class="text-2xl font-bold">Proposition de Financement</mat-card-title>
+        <mat-card-subtitle class="text-lg flex items-center gap-2">
+          <span>{{ proposal.secteurActivite }}</span>
+          <app-proposal-status-badge [status]="proposal.status"></app-proposal-status-badge>
+        </mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <!-- Identification -->
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold mb-4">Identification</h3>
+          <div class="grid grid-cols-2 gap-4 text-sm">
+            <div class="p-3 border rounded">
+              <div class="text-gray-600">ID Proposition</div>
+              <div class="font-medium">{{ proposal.id }}</div>
+            </div>
+            <div class="p-3 border rounded">
+              <div class="text-gray-600">ID Demande de prêt</div>
+              <div class="font-medium">{{ proposal.idLoan }}</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Financial details -->
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold mb-4">Détails financiers</h3>
+          <div class="grid grid-cols-3 gap-4">
+            <div class="p-4 bg-blue-50 rounded">
+              <div class="text-sm text-gray-600 mb-2">Montant proposé</div>
+              <div class="text-2xl font-bold text-blue-600">
+                {{ proposal.propositionFinancement | number:'1.0-0' }} FCFA
+              </div>
+            </div>
+            
+            <div class="p-4 bg-gray-50 rounded">
+              <div class="text-sm text-gray-600 mb-2">Taux d'intérêt</div>
+              <div class="text-2xl font-bold text-gray-800">
+                {{ proposal.tauxInteret }}%
+              </div>
+            </div>
+
+            <div class="p-4 bg-gray-50 rounded">
+              <div class="text-sm text-gray-600 mb-2">Durée</div>
+              <div class="text-2xl font-bold text-gray-800">
+                {{ proposal.duree }} mois
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4 mt-4">
+            <div class="p-3 border rounded">
+              <div class="text-sm text-gray-600">Mensualité</div>
+              <div class="font-medium text-lg">{{ proposal.mensualite | number:'1.2-2' }} FCFA</div>
+            </div>
+            
+            <div class="p-3 border rounded">
+              <div class="text-sm text-gray-600">Montant total à rembourser</div>
+              <div class="font-medium text-lg">{{ proposal.montantTotal | number:'1.2-2' }} FCFA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Commentaire -->
+        <div *ngIf="proposal.commentaire" class="mb-6">
+          <h3 class="text-lg font-semibold mb-2">Commentaire</h3>
+          <div class="p-4 bg-gray-50 rounded">
+            {{ proposal.commentaire }}
+          </div>
+        </div>
+
+        <!-- Scoring info -->
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold mb-2">Informations du client</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="p-3 border rounded">
+              <div class="text-sm text-gray-600">Score de crédit</div>
+              <div class="font-medium text-lg">{{ proposal.scoring }}/100</div>
+            </div>
+            <div class="p-3 border rounded">
+              <div class="text-sm text-gray-600">Montant finançable</div>
+              <div class="font-medium text-lg">{{ proposal.montantFinancable | number:'1.0-0' }} FCFA</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Actions history -->
+        <div *ngIf="proposal.actions && proposal.actions.length > 0" class="mb-6">
+          <h3 class="text-lg font-semibold mb-4">Historique des actions</h3>
+          <div class="space-y-2">
+            <div *ngFor="let action of proposal.actions" class="p-3 border-l-4 border-blue-500 bg-gray-50">
+              <div class="flex justify-between items-start">
+                <div>
+                  <div class="font-medium">{{ action.commentaire }}</div>
+                  <div class="text-sm text-gray-600">Par: {{ action.auteur }}</div>
+                </div>
+                <div class="text-sm text-gray-500">
+                  {{ action.date | date:'short' }}
+                </div>
+              </div>
+              <div class="mt-1">
+                <app-proposal-status-badge [status]="action.status"></app-proposal-status-badge>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dates -->
+        <div class="grid grid-cols-2 gap-4 text-sm text-gray-600 mt-6">
+          <div>
+            <span class="font-medium">Date de création:</span> 
+            {{ proposal.dateCreation | date:'medium' }}
+          </div>
+          <div>
+            <span class="font-medium">Dernière mise à jour:</span> 
+            {{ proposal.updatedAt | date:'medium' }}
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions class="flex justify-end p-4">
+        <button mat-button color="warn" (click)="onBack()">
+          Retour
+        </button>
+        <button 
+          *ngIf="canEdit()"
+          mat-raised-button 
+          color="primary" 
+          [routerLink]="['/proposals', proposal.id, 'edit']"
+          class="ml-4">
+          <mat-icon>edit</mat-icon>
+          Modifier
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>
+

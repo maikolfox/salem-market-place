@@ -1,0 +1,143 @@
+<div class="loan-detail-container p-6">
+  <!-- Header with back button -->
+  <div class="mb-6">
+    <button mat-button (click)="onBack()">
+      <mat-icon>arrow_back</mat-icon>
+      Retour aux opportunités
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div *ngIf="loading" class="flex justify-center py-12">
+    <mat-spinner diameter="50"></mat-spinner>
+  </div>
+
+  <!-- Error -->
+  <div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+    {{ error }}
+  </div>
+
+  <!-- Loan details -->
+  <div *ngIf="loan && !loading" class="max-w-4xl mx-auto">
+    <!-- Main card -->
+    <mat-card class="mb-6">
+      <mat-card-header class="mb-4">
+        <mat-icon mat-card-avatar class="text-blue-600">business</mat-icon>
+        <mat-card-title class="text-2xl font-bold">{{ loan.secteurActivite }}</mat-card-title>
+        <mat-card-subtitle class="text-lg">{{ loan.formType }}</mat-card-subtitle>
+      </mat-card-header>
+
+      <mat-card-content>
+        <!-- Status and scoring -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="p-4 bg-gray-50 rounded">
+            <div class="text-sm text-gray-600 mb-1">Statut</div>
+            <mat-chip-list>
+              <mat-chip [color]="loan.marketplaceStatus === 'DISPONIBLE' ? 'primary' : 'accent'" selected>
+                {{ loan.marketplaceStatus }}
+              </mat-chip>
+            </mat-chip-list>
+          </div>
+          
+          <div class="p-4 bg-gray-50 rounded">
+            <div class="text-sm text-gray-600 mb-1">Score de crédit</div>
+            <div class="flex items-center justify-between">
+              <span class="text-2xl font-bold" [ngClass]="getScoringColor(loan.scoring)">
+                {{ loan.scoring }}/100
+              </span>
+              <mat-progress-bar 
+                mode="determinate" 
+                [value]="loan.scoring"
+                class="w-32">
+              </mat-progress-bar>
+            </div>
+          </div>
+        </div>
+
+        <!-- Financial information -->
+        <div class="grid grid-cols-2 gap-6 mb-6">
+          <div class="p-6 bg-blue-50 rounded">
+            <div class="text-sm text-gray-600 mb-2">Montant finançable</div>
+            <div class="text-3xl font-bold text-blue-600">
+              {{ loan.montantFinancable | number:'1.0-0' }} FCFA
+            </div>
+          </div>
+          
+          <div class="p-6 bg-gray-50 rounded">
+            <div class="text-sm text-gray-600 mb-2">Montant demandé</div>
+            <div class="text-3xl font-bold text-gray-800">
+              {{ loan.montantDemande | number:'1.0-0' }} FCFA
+            </div>
+          </div>
+        </div>
+
+        <!-- Public data -->
+        <div class="mb-6">
+          <h3 class="text-lg font-semibold mb-4">Informations publiques</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <div *ngIf="loan.dataPublique.dureeCredit" class="p-3 border rounded">
+              <div class="text-sm text-gray-600">Durée de crédit souhaitée</div>
+              <div class="font-medium">{{ loan.dataPublique.dureeCredit }} mois</div>
+            </div>
+            
+            <div *ngIf="loan.dataPublique.objectifPret" class="p-3 border rounded">
+              <div class="text-sm text-gray-600">Objectif du prêt</div>
+              <div class="font-medium">{{ loan.dataPublique.objectifPret }}</div>
+            </div>
+            
+            <div *ngIf="loan.dataPublique.typeActivite" class="p-3 border rounded">
+              <div class="text-sm text-gray-600">Type d'activité</div>
+              <div class="font-medium">{{ loan.dataPublique.typeActivite }}</div>
+            </div>
+            
+            <div *ngIf="loan.dataPublique.ancienneteActivite" class="p-3 border rounded">
+              <div class="text-sm text-gray-600">Ancienneté de l'activité</div>
+              <div class="font-medium">{{ loan.dataPublique.ancienneteActivite }} ans</div>
+            </div>
+            
+            <div *ngIf="loan.dataPublique.effectif" class="p-3 border rounded">
+              <div class="text-sm text-gray-600">Effectif</div>
+              <div class="font-medium">{{ loan.dataPublique.effectif }} personnes</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Proposals counter -->
+        <div class="p-4 bg-orange-50 border-l-4 border-orange-500 mb-6">
+          <div class="flex items-center">
+            <mat-icon class="text-orange-600 mr-3">info</mat-icon>
+            <div>
+              <div class="font-semibold">Compétition en cours</div>
+              <div class="text-sm text-gray-600">
+                {{ loan.proposalNumber }} institution(s) ont déjà soumis une proposition pour cette opportunité
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dates -->
+        <div class="grid grid-cols-2 gap-4 text-sm text-gray-600">
+          <div>
+            <span class="font-medium">Date de création:</span> 
+            {{ loan.dateCreation | date:'medium' }}
+          </div>
+          <div>
+            <span class="font-medium">Disponible depuis:</span> 
+            {{ loan.dateDisponibilite | date:'medium' }}
+          </div>
+        </div>
+      </mat-card-content>
+
+      <mat-card-actions class="flex justify-end p-4">
+        <button mat-button color="warn" (click)="onBack()">
+          Annuler
+        </button>
+        <button mat-raised-button color="primary" (click)="onMakeProposal()" class="ml-4">
+          <mat-icon>add_circle</mat-icon>
+          Faire une proposition
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  </div>
+</div>
+

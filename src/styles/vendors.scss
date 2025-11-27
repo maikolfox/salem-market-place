@@ -1,0 +1,18 @@
+/* ----------------------------------------------------------------------------------------------------- */
+/*  @ Import third party library styles here.
+/* ----------------------------------------------------------------------------------------------------- */
+
+/* Perfect scrollbar */
+@import '~perfect-scrollbar/css/perfect-scrollbar.css';
+
+/* Quill */
+@import '~quill/dist/quill.snow.css';
+
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,600;1,400;1,600&display=swap');
+
+//@import '~roboto/roboto.css';
+
+
+html, body, label {
+  font-family: 'Roboto', sans-serif;
+}

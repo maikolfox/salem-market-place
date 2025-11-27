@@ -1,0 +1,86 @@
+<form [formGroup]="proposalForm" class="space-y-6">
+  <!-- Info about the loan -->
+  <div class="p-4 bg-blue-50 rounded border border-blue-200">
+    <h3 class="font-semibold text-blue-900 mb-2">Opportunité sélectionnée</h3>
+    <div class="grid grid-cols-2 gap-4 text-sm">
+      <div>
+        <span class="text-gray-600">Secteur:</span>
+        <span class="font-medium ml-2">{{ loan?.secteurActivite }}</span>
+      </div>
+      <div>
+        <span class="text-gray-600">Montant finançable:</span>
+        <span class="font-medium ml-2">{{ maxFinancable | number:'1.0-0' }} FCFA</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Financial inputs -->
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Montant proposé (FCFA)</mat-label>
+    <input matInput type="number" formControlName="propositionFinancement" [max]="maxFinancable">
+    <mat-hint>Maximum: {{ maxFinancable | number:'1.0-0' }} FCFA</mat-hint>
+    <mat-error *ngIf="proposalForm.get('propositionFinancement').hasError('required')">
+      Le montant est obligatoire
+    </mat-error>
+    <mat-error *ngIf="proposalForm.get('propositionFinancement').hasError('min')">
+      Le montant doit être supérieur à 0
+    </mat-error>
+  </mat-form-field>
+
+  <div class="grid grid-cols-2 gap-4">
+    <mat-form-field appearance="outline">
+      <mat-label>Taux d'intérêt annuel (%)</mat-label>
+      <input matInput type="number" formControlName="tauxInteret" min="0" max="100" step="0.1">
+      <mat-error *ngIf="proposalForm.get('tauxInteret').hasError('required')">
+        Le taux est obligatoire
+      </mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Durée (mois)</mat-label>
+      <input matInput type="number" formControlName="duree" min="1" max="360">
+      <mat-error *ngIf="proposalForm.get('duree').hasError('required')">
+        La durée est obligatoire
+      </mat-error>
+    </mat-form-field>
+  </div>
+
+  <!-- Calculated values -->
+  <div class="grid grid-cols-2 gap-4">
+    <mat-form-field appearance="outline">
+      <mat-label>Mensualité calculée (FCFA)</mat-label>
+      <input matInput type="number" formControlName="mensualite" readonly>
+      <mat-hint>Calculée automatiquement</mat-hint>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Montant total à rembourser (FCFA)</mat-label>
+      <input matInput type="number" formControlName="montantTotal" readonly>
+      <mat-hint>Calculé automatiquement</mat-hint>
+    </mat-form-field>
+  </div>
+
+  <!-- Comment -->
+  <mat-form-field appearance="outline" class="w-full">
+    <mat-label>Commentaire (optionnel)</mat-label>
+    <textarea matInput formControlName="commentaire" rows="4"></textarea>
+    <mat-hint>Ajoutez des informations supplémentaires pour l'IMF</mat-hint>
+  </mat-form-field>
+
+  <!-- Actions -->
+  <div class="flex justify-end space-x-4">
+    <button mat-button type="button" (click)="onCancel()">
+      Annuler
+    </button>
+    <button 
+      mat-raised-button 
+      color="primary" 
+      type="button"
+      (click)="onSave(true)"
+      [disabled]="!proposalForm.valid">
+      <mat-icon>save</mat-icon>
+      Enregistrer en brouillon
+    </button>
+  </div>
+</form>
+

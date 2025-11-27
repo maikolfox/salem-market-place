@@ -1,0 +1,194 @@
+.loan-filters {
+  position: sticky;
+  top: 80px;
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  max-width: 100%;
+
+  &__header {
+    padding: 16px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+      color: white;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.2));
+    }
+  }
+
+  &__form {
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  &__field {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__form-field {
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    
+    ::ng-deep {
+      .mat-mdc-form-field-subscript-wrapper {
+        display: none;
+      }
+      
+      .mat-mdc-text-field-wrapper {
+        padding-bottom: 0;
+        max-width: 100%;
+      }
+      
+      .mat-mdc-form-field-infix {
+        min-height: 40px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      
+      .mat-mdc-select-trigger {
+        font-size: 14px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      
+      .mat-mdc-form-field-label {
+        font-size: 13px;
+      }
+      
+      .mat-mdc-form-field {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+  }
+
+  &__label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #374151;
+    margin: 0;
+  }
+
+  &__range {
+    display: flex;
+    gap: 8px;
+    width: 100%;
+  }
+
+  &__range-field {
+    flex: 1;
+    min-width: 0;
+    max-width: 50%;
+    box-sizing: border-box;
+    
+    ::ng-deep {
+      .mat-mdc-form-field-subscript-wrapper {
+        display: none;
+      }
+      
+      .mat-mdc-text-field-wrapper {
+        padding-bottom: 0;
+        max-width: 100%;
+      }
+      
+      .mat-mdc-form-field-infix {
+        min-height: 40px;
+        padding-top: 8px;
+        padding-bottom: 8px;
+        width: 100%;
+        box-sizing: border-box;
+      }
+      
+      input {
+        font-size: 13px;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      
+      .mat-mdc-form-field-label {
+        font-size: 12px;
+      }
+      
+      .mat-mdc-form-field {
+        width: 100%;
+        max-width: 100%;
+      }
+    }
+  }
+
+  &__checkbox {
+    width: 100%;
+    
+    ::ng-deep {
+      .mdc-form-field {
+        font-size: 13px;
+        line-height: 1.4;
+      }
+      
+      .mdc-checkbox {
+        padding: 0;
+      }
+    }
+  }
+
+  &__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  &__button {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 13px;
+    min-height: 40px;
+    
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+    
+    &--primary {
+      font-weight: 500;
+    }
+  }
+}
+
+// Responsive adjustments
+@media (max-width: 768px) {
+  .loan-filters {
+    position: relative;
+    top: 0;
+    margin-bottom: 16px;
+  }
+}
+

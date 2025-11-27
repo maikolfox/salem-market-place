@@ -1,0 +1,87 @@
+<div class="loan-filters">
+  <div class="loan-filters__header">
+    <h3 class="loan-filters__title">
+      <mat-icon>tune</mat-icon>
+      Filtres
+    </h3>
+  </div>
+  
+  <form [formGroup]="filterForm" class="loan-filters__form">
+    <!-- Secteur d'activité -->
+    <div class="loan-filters__field">
+      <mat-form-field appearance="outline" class="loan-filters__form-field">
+        <mat-label>Secteur</mat-label>
+      <mat-select formControlName="secteurActivite">
+          <mat-option value="">Tous</mat-option>
+        <mat-option *ngFor="let secteur of secteurActivites" [value]="secteur">
+          {{ secteur }}
+        </mat-option>
+      </mat-select>
+    </mat-form-field>
+    </div>
+
+    <!-- Année -->
+    <div class="loan-filters__field">
+      <mat-form-field appearance="outline" class="loan-filters__form-field">
+        <mat-label>Année</mat-label>
+        <mat-select formControlName="year">
+          <mat-option *ngFor="let year of availableYears" [value]="year">
+            {{ year }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <!-- Scoring range -->
+    <div class="loan-filters__field">
+      <label class="loan-filters__label">
+        Score: {{ filterForm.get('scoringMin').value }} - {{ filterForm.get('scoringMax').value }}
+      </label>
+      <div class="loan-filters__range">
+        <mat-form-field appearance="outline" class="loan-filters__range-field">
+          <mat-label>Min</mat-label>
+          <input matInput type="number" formControlName="scoringMin" min="0" max="100">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="loan-filters__range-field">
+          <mat-label>Max</mat-label>
+          <input matInput type="number" formControlName="scoringMax" min="0" max="100">
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Montant range -->
+    <div class="loan-filters__field">
+      <label class="loan-filters__label">Montant (FCFA)</label>
+      <div class="loan-filters__range">
+        <mat-form-field appearance="outline" class="loan-filters__range-field">
+          <mat-label>Min</mat-label>
+          <input matInput type="number" formControlName="montantMin" min="0">
+        </mat-form-field>
+        <mat-form-field appearance="outline" class="loan-filters__range-field">
+          <mat-label>Max</mat-label>
+          <input matInput type="number" formControlName="montantMax" min="0">
+        </mat-form-field>
+      </div>
+    </div>
+
+    <!-- Exclure mes propres demandes -->
+    <div class="loan-filters__field">
+      <mat-checkbox formControlName="excludeOwnInstitution" class="loan-filters__checkbox">
+        Exclure mes demandes
+      </mat-checkbox>
+    </div>
+
+    <!-- Actions -->
+    <div class="loan-filters__actions">
+      <button mat-raised-button color="primary" (click)="applyFilters()" class="loan-filters__button loan-filters__button--primary">
+        <mat-icon>filter_list</mat-icon>
+        <span>Appliquer</span>
+      </button>
+      <button mat-stroked-button (click)="resetFilters()" class="loan-filters__button">
+        <mat-icon>clear</mat-icon>
+        <span>Réinitialiser</span>
+      </button>
+    </div>
+  </form>
+</div>
+

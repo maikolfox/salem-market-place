@@ -1,0 +1,74 @@
+/dist
+/node_modules
+/docs
+MARKETPLACE_IMPLEMENTATION_SUMMARY.md
+
+# IDE and editor folders
+.vscode/
+.idea/
+*.sublime-workspace
+*.sublime-project
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# Compiled output
+/dist
+/out-tsc
+/build
+/tmp
+/temp
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Test and coverage outputs
+/coverage
+/karma-coverage/
+test-results/
+
+# Angular specific
+.angular/cache/
+.angular/config.json
+
+# Environment files
+src/environments/*.ts
+
+# Dependency directories
+/node_modules
+
+# Documentation outputs
+/docs
+MARKETPLACE_IMPLEMENTATION_SUMMARY.md
+
+# Miscellaneous
+*.tgz
+*.env
+.env.*
+!.env.example
+*.local
+*.secret
+*.bak
+*.backup
+*.swp
+*.swo
+
+# S3 deploy artifacts if any
+*.zip
+
+# Mac file system
+.AppleDouble
+.LSOverride
+
+# Windows file system
+ehthumbs.db
+Desktop.ini
+
+# VS Code settings
+.vscode/
+.history/
+

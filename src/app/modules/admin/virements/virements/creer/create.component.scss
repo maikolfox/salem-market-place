@@ -1,0 +1,6 @@
+textarea {
+    resize: none; /* Prevents manual resizing */
+    overflow: hidden; /* Hides scrollbar */
+    white-space: nowrap; /* Prevents text wrapping */
+    height: 1.2em; /* Sets height to single line */
+  }

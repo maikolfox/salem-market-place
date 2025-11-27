@@ -1,0 +1,85 @@
+<div class="marketplace-loans-container p-6">
+  <!-- Header -->
+  <div class="mb-6">
+    <div class="flex items-center justify-between mb-4">
+      <div>
+        <h1 class="text-3xl font-bold text-gray-900">Opportunités de Financement</h1>
+        <p class="text-gray-600 mt-2">Parcourez les demandes de financement disponibles sur SALEM HUB</p>
+      </div>
+
+      <!-- TODO: Ajouter le nombre d'éléments récupérés - Badge amélioré -->
+      <!-- Nombre d'éléments récupérés - Badge amélioré
+      <div *ngIf="loans.length > 0 && !loading" class="inline-block">
+        <div class="border border-primary rounded-lg px-5 py-3 shadow-sm">
+          <div class="flex items-baseline gap-3">
+            <span class="text-xs font-medium uppercase tracking-wider text-primary">
+              Total chargé
+            </span>
+            <span class="text-2xl font-bold text-primary">
+              {{ totalLoaded | number:'1.0-0':'fr' }}
+            </span>
+          </div>
+        </div>
+      </div>
+    -->
+      
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div class="loans-list__container">
+    <!-- Sidebar Filters -->
+    <aside class="loans-list__sidebar">
+      <app-loan-filters
+        (filtersApplied)="onFiltersApplied($event)"
+        (filtersReset)="onFiltersReset()">
+      </app-loan-filters>
+    </aside>
+
+    <!-- Loans Grid -->
+    <main class="loans-list__main">
+      <!-- Error message -->
+      <div *ngIf="error" class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4">
+        {{ error }}
+      </div>
+
+      <!-- Loading spinner -->
+      <div *ngIf="loading && loans.length === 0" class="flex justify-center py-12">
+        <mat-spinner diameter="50"></mat-spinner>
+      </div>
+
+      <!-- Empty state -->
+      <div *ngIf="!loading && loans.length === 0" class="text-center py-12">
+        <mat-icon class="text-gray-400 text-6xl">search_off</mat-icon>
+        <p class="text-gray-600 mt-4">Aucune opportunité trouvée</p>
+        <p class="text-gray-500 text-sm">Essayez de modifier vos filtres</p>
+      </div>
+
+      <!-- Loans grid -->
+      <div *ngIf="loans.length > 0" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-6">
+        <app-loan-card
+          *ngFor="let loan of loans"
+          [loan]="loan"
+          (viewDetails)="onViewLoanDetails($event)">
+        </app-loan-card>
+      </div>
+
+      <!-- Load more button -->
+      <div class="flex justify-center mt-8">
+        <button 
+          mat-raised-button 
+          color="primary" 
+          (click)="loadMore()" 
+          [disabled]="!hasMore || loading || loans.length === 0">
+          <mat-spinner *ngIf="loading" diameter="20" class="mr-2 inline-block"></mat-spinner>
+          <span *ngIf="!loading && hasMore && loans.length > 0">Charger plus</span>
+          <span *ngIf="loading">Chargement...</span>
+          <span *ngIf="!loading && (!hasMore || loans.length === 0)">
+            {{ loans.length === 0 ? 'Aucune donnée à charger' : 'Toutes les données sont chargées' }}
+          </span>
+        </button>
+      </div>
+    </main>
+  </div>
+</div>
+

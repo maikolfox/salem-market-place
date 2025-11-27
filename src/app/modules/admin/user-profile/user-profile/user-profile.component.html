@@ -1,0 +1,65 @@
+<div class="p-6 md:p-8 bg-white w-full">
+    <!-- Header Section -->
+    <div class="mb-8">
+        <div class="flex items-center">
+            <div class="flex-1 min-w-0">
+                <h1 class="text-3xl md:text-5xl font-semibold tracking-tight leading-tight md:leading-snug text-gray-900 truncate">
+                    Mon Profil
+                </h1>
+            </div>
+        </div>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <!-- Informations Personnelles -->
+        <div class="bg-gray-50 rounded-lg p-6">
+            <h2 class="flex items-center text-xl md:text-2xl font-semibold mb-6 text-primary">
+                <mat-icon svgIcon="heroicons_outline:identification" class="mr-3 text-2xl md:text-3xl"></mat-icon>
+                <span>Informations Personnelles</span>
+            </h2>
+            
+            <div class="space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-center">
+                    <span class="font-semibold text-primary mb-1 sm:mb-0 sm:w-24 flex-shrink-0">Prénom :</span>
+                    <span class="text-gray-700 text-lg">{{ user?.prenom }}</span>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row sm:items-center">
+                    <span class="font-semibold text-primary mb-1 sm:mb-0 sm:w-24 flex-shrink-0">Nom :</span>
+                    <span class="text-gray-700 text-lg">{{ user?.nom }}</span>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row sm:items-center">
+                    <span class="font-semibold text-primary mb-1 sm:mb-0 sm:w-24 flex-shrink-0">Fonction :</span>
+                    <span class="text-gray-700 text-lg">{{ user?.fonction }}</span>
+                </div>
+                
+                <div class="flex flex-col sm:flex-row sm:items-center">
+                    <span class="font-semibold text-primary mb-1 sm:mb-0 sm:w-24 flex-shrink-0">Email :</span>
+                    <span class="text-gray-700 text-lg break-all">{{ user?.email }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Informations sur les Rôles -->
+        <div class="bg-gray-50 rounded-lg p-6">
+            <h2 class="flex items-center text-xl md:text-2xl font-semibold mb-6 text-primary">
+                <mat-icon svgIcon="heroicons_outline:shield-check" class="mr-3 text-2xl md:text-3xl"></mat-icon>
+                <span>Rôles</span>
+            </h2>
+            
+            <div class="space-y-3">
+                <div *ngFor="let role of user?.roles" class="flex items-center p-3 bg-white rounded-md border border-gray-200">
+                    <mat-icon svgIcon="heroicons_outline:badge-check" class="mr-3 text-primary text-lg flex-shrink-0"></mat-icon>
+                    <span class="text-lg font-medium text-gray-700">{{ _roleMap[role] }}</span>
+                </div>
+                
+                <!-- Empty state -->
+                <div *ngIf="!user?.roles || user?.roles.length === 0" class="text-gray-500 italic text-center py-4">
+                    Aucun rôle assigné
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

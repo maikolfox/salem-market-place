@@ -1,0 +1,175 @@
+<div class="flex flex-col w-full">
+    <div class="relative flex flex-col flex-auto items-center">
+        <div class="w-full max-w-3xl">
+            <div class=" flex flex-col space-y-4">
+                <!-- Header -->
+
+
+
+                <div class="pl-6 relative w-full h-40 sm:h-26 ">
+                    <!-- Close button -->
+                    <div class="flex items-center justify-between w-full max-w-3xl mx-auto pt-6 ">
+                        <div class="text-3xl font-extrabold tracking-tight leading-none">{{formTitle}}
+                        </div>
+                        <a mat-icon-button [matTooltip]="'Close'" (click)="closeForm()">
+                            <mat-icon [color]="'primary'" [svgIcon]="'heroicons_outline:x'"></mat-icon>
+                        </a>
+                    </div>
+
+                </div>
+                <ng-container *ngIf="showAlert">
+                    <div class="pl-4  pr-0 pt-0 py-0 sm:p-6 sm:pt-0 sm:pr-0">
+                        <fuse-alert *ngIf="showAlert" [appearance]="'outline'" [showIcon]="false" [type]="alert.type"
+                            [dismissible]="true" [dismissed]="false" [showIcon]="true"
+                            [@shake]="alert.type === 'error'">
+                            {{ alert.message }}
+                        </fuse-alert>
+                    </div>
+                </ng-container>
+
+
+                <!-- Form Container -->
+                <div class="flex flex-col md:flex-row gap-8 p-6 bg-white rounded-lg shadow-md">
+                    <!-- Form Fields -->
+                    <div class="flex-1 space-y-6">
+                        <form [formGroup]="form" (ngSubmit)="onSubmit()" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <ng-container *ngFor="let fieldConfig of formFields">
+                                <!-- Textarea Field -->
+                                <mat-form-field *ngIf="fieldConfig.type === 'textarea'" class="col-span-2">
+                                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                                    <textarea matInput [formControlName]="fieldConfig.key" [id]="fieldConfig.key"
+                                        [placeholder]="fieldConfig.placeholder || ''" rows="4"></textarea>
+                                    <mat-error *ngIf="showError(fieldConfig.key, 'required')">Ce champ est
+                                        obligatoire</mat-error>
+                                    <!-- Add other error messages -->
+                                </mat-form-field>
+
+                                <!-- Number Field -->
+                                <mat-form-field *ngIf="fieldConfig.type === 'number'">
+                                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                                    <input matInput type="number" [formControlName]="fieldConfig.key"
+                                        [id]="fieldConfig.key">
+                                    <mat-error *ngIf="showError(fieldConfig.key, 'required')">Ce champ est
+                                        obligatoire</mat-error>
+                                    <mat-error *ngIf="showError(fieldConfig.key, 'minValue')">Montant Minimum
+                                        invalide</mat-error>
+                                </mat-form-field>
+
+                                <!-- Date Field -->
+                                <mat-form-field *ngIf="fieldConfig.type === 'date'">
+                                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                                    <input matInput type="date" [formControlName]="fieldConfig.key"
+                                        [id]="fieldConfig.key">
+                                    <mat-error *ngIf="showError(fieldConfig.key, 'required')">Ce champ est
+                                        obligatoire</mat-error>
+                                </mat-form-field>
+
+                                <!-- Select Field -->
+                                <mat-form-field *ngIf="fieldConfig.type === 'select'">
+                                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                                    <mat-select [formControlName]="fieldConfig.key">
+                                        <mat-option *ngFor="let option of fieldConfig.options" [value]="option.value">
+                                            {{ option.libelle }}
+                                        </mat-option>
+                                    </mat-select>
+                                    <mat-error *ngIf="showError(fieldConfig.key, 'required')">Ce champ est
+                                        obligatoire</mat-error>
+                                </mat-form-field>
+
+                                <!-- Radio Group -->
+                                <div *ngIf="fieldConfig.type === 'radio'" class="radio-group">
+                                    <label class="block mb-2 font-medium">{{ fieldConfig.libelle }}</label>
+                                    <mat-radio-group [formControlName]="fieldConfig.key" class="flex gap-4">
+                                        <mat-radio-button *ngFor="let option of fieldConfig.options"
+                                            [value]="option.value">
+                                            {{ option.libelle }}
+                                        </mat-radio-button>
+                                    </mat-radio-group>
+                                </div>
+
+                                <!-- Default Text Field -->
+                                <mat-form-field *ngIf="!fieldConfig.type">
+                                    <mat-label>{{ fieldConfig.libelle }}</mat-label>
+                                    <input matInput type="text" [formControlName]="fieldConfig.key"
+                                        [id]="fieldConfig.key" [placeholder]="fieldConfig.placeholder || ''">
+                                    <mat-error *ngIf="showError(fieldConfig.key, 'required')">Ce champ est
+                                        obligatoire</mat-error>
+                                </mat-form-field>
+                            </ng-container>
+
+                            <!-- Image Upload Sections -->
+                            <div class="col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                                <!-- Recto Image -->
+                                <div class="image-upload-card">
+                                    <h3 class="text-lg font-semibold mb-4">Pièce d'identité - Recto</h3>
+                                    <div class="relative h-48 bg-gray-100 rounded-lg overflow-hidden">
+                                        <ng-container *ngIf="_pretTpmes?.idPhoto">
+                                            <img class="w-full h-full object-contain p-4"
+                                                alt="Recto de la pièce d'identité"
+                                                [src]="'data:image/JPG;base64,' + _pretTpmes?.idPhoto">
+                                        </ng-container>
+                                        <div *ngIf="!_pretTpmes?.idPhoto"
+                                            class="text-gray-500 text-center p-4">
+                                            Aucune image téléchargée
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Verso Image -->
+                                <div class="image-upload-card">
+                                    <h3 class="text-lg font-semibold mb-4">Photo du prospect</h3>
+                                    <div class="relative h-48 bg-gray-100 rounded-lg overflow-hidden">
+                                        <ng-container *ngIf="_pretTpmes?.userPhoto">
+                                            <img class="w-full h-full object-contain p-4"
+                                                alt="Verso de la pièce d'identité"
+                                                [src]="'data:image/JPG;base64,' + _pretTpmes?.userPhoto">
+                                        </ng-container>
+                                        <div *ngIf="!_pretTpmes?.userPhoto"
+                                            class="text-gray-500 text-center p-4">
+                                            Aucune image téléchargée
+                                        </div>
+                                    </div>
+                                </div>
+                            
+                            
+                            </div>
+                            <!-- Actions Container -->
+<div class="mt-10 flex justify-end">
+    <div class="px-6 sm:px-12 py-4">
+      <div class="flex justify-end gap-4 w-full">
+        <!-- Cancel Button -->
+        <button mat-flat-button 
+                color="accent" 
+                type="button" 
+                (click)="annuler()"
+                class="ml-2">
+          Annuler
+        </button>
+        
+        <!-- Submit Button -->
+        <button mat-raised-button 
+                color="primary" 
+                type="submit"
+                [disabled]="form.invalid"
+                class="flex items-center gap-2">
+          <span>Modifier</span>
+          <mat-spinner *ngIf="form.invalid" 
+                      diameter="24" 
+                      mode="indeterminate"
+                      class="!w-6 !h-6"></mat-spinner>
+        </button>
+
+        
+      </div>
+    </div>
+  </div>
+
+                            
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,25 @@
+::ng-deep .mat-tab-label:hover {
+  background-color: transparent !important;
+}
+
+::ng-deep .mat-tab-label.mat-tab-label-active {
+  background-color: transparent !important;
+}
+
+.mat-tab-header {
+  background-color: #424242; /* Replace with your desired color */
+}
+
+
+
+.mat-tab-label {
+  background-color: lightblue; /* Replace with your desired color */
+}
+
+
+.mat-tab-label-active {
+  background-color: coral; /* Replace with your desired color */
+}
+.mat-tab-body.mat-tab-body-active {
+  background-color: lightgray; /* Replace with your desired color */
+}

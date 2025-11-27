@@ -1,0 +1,66 @@
+<section class="py-12 sm:py-16">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-row">
+    <!-- Filter Column -->
+    <div id="filterColumn" class="filter-column bg-white p-6 rounded-xl shadow-md mr-6 transition-all duration-300 w-64" [ngClass]="{'closed': !(filterOpen$ | async)}">
+      <div class="flex items-center justify-between mb-4">
+        <span class="text-gray-600 font-medium">Filtrer les demandes de prêts</span>
+        <button (click)="toggleFilter()" class="text-gray-400 hover:text-gray-600" aria-label="Basculer le filtre">×</button>
+      </div>
+      <div class="space-y-4">
+        <div class="flex flex-col gap-2">
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500"> Culture de céréales</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500"> Élevage</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500"> Laitier</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500"> Volaille</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500"> Aquaculture</label>
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500"> Achat d'équipement</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500"> Graines et engrais</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500"> Acquisition de terrain</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500"> Infrastructure</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="h-4 w-4 text-green-600 focus:ring-green-500"> Fonds de roulement</label>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-gray-700">Montant du prêt</label>
+          <input type="range" min="1000" max="500000" class="w-full h-2 bg-gray-200 rounded-lg cursor-pointer accent-green-600">
+          <label class="block text-sm font-medium text-gray-700">Superficie (Hectares)</label>
+          <input type="range" min="1" max="1000" class="w-full h-2 bg-gray-200 rounded-lg cursor-pointer accent-green-600">
+        </div>
+      </div>
+    </div>
+    <!-- Loan Demands -->
+    <div id="loanDemand" class="loan-demand flex-1">
+      <div class="flex flex-col sm:flex-row justify-between items-center mb-6 gap-4">
+        <h2 class="text-2xl sm:text-3xl font-bold text-gray-900">Demandes de prêts actives</h2>
+        <div class="flex gap-3">
+          <button (click)="toggleFilter()" class="bg-green-600 text-white px-5 py-2.5 rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transition duration-200">
+            <span *ngIf="!(filterOpen$ | async)">Afficher les filtres</span>
+            <span *ngIf="filterOpen$ | async">Masquer les filtres</span>
+          </button>
+        </div>
+      </div>
+      <div id="loanList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" [ngClass]="{'filter-open': (filterOpen$ | async)}">
+        <div *ngFor="let loan of loans | slice:0:(filterOpen$ | async) ? 3 : loans.length" class="bg-white p-6 rounded-xl shadow-md loan-item">
+          <div class="flex items-center justify-between mb-4">
+            <span class="text-gray-600 font-medium">{{ loan.name }}</span>
+            <div class="flex gap-2">
+              <span *ngFor="let status of loan.status" [ngClass]="{
+                'text-red-500': status === 'Nouveau' || status === 'Priorité haute',
+                'text-yellow-500': status === 'En cours d\'examen',
+                'text-green-500': status === 'Financé',
+                'text-gray-500': status === 'Priorité moyenne'
+              }" class="text-sm">{{ status }}</span>
+            </div>
+          </div>
+          <p class="text-gray-700">{{ loan.location }}</p>
+          <p class="text-gray-700">{{ loan.purpose }}</p>
+          <p class="text-gray-700">{{ loan.amount }}</p>
+          <p class="text-gray-600 text-sm">Superficie: {{ loan.farmSize }} | Expérience: {{ loan.experience }}</p>
+          <button *ngIf="loan.status.indexOf('Financé') === -1" class="bg-green-600 text-white px-4 py-2 rounded-lg mt-4 w-full hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition duration-200">Faire une offre</button>
+          <button class="bg-gray-200 text-gray-700 px-4 py-2 rounded-lg mt-2 w-full hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 transition duration-200">Voir les détails</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

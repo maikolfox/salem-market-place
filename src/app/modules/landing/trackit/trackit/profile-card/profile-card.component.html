@@ -1,0 +1,131 @@
+<mat-card class="profile-card" *ngIf="profile">
+  <!-- Profile content -->
+  <div class="profile-content">
+    <!-- Header with photo and main info -->
+    <div class="profile-header">
+      <div class="flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-6 w-full min-w-0">
+        <!-- Photo -->
+        <div class="profile-photo-container">
+          <div class="profile-photo">
+            <div *ngIf="loading" class="flex items-center justify-center h-full">
+              <mat-spinner diameter="40"></mat-spinner>
+            </div>
+            <img *ngIf="photoUrlString && !loading" [src]="photoUrlString" alt="Photo de profil" class="photo-img" />
+            <mat-icon *ngIf="!safePhotoUrl && !loading" class="default-avatar">account_circle</mat-icon>
+          </div>
+        </div>
+
+        <!-- Main info -->
+        <div class="flex-1 w-full text-center sm:text-left min-w-0">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-3 gap-2 w-full">
+            <h2 class="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 break-words min-w-0 flex-1">
+              {{ profile.prenom ? (profile.prenom | titlecase) : '-' }} {{ profile.nom ? (profile.nom | uppercase) : '-' }}
+            </h2>
+            <span class="status-badge px-3 py-1 sm:px-4 sm:py-2 rounded-full text-xs sm:text-sm font-medium whitespace-nowrap flex-shrink-0"
+                  [ngClass]="[getStatusColor(), getStatusBgColor()]">
+              {{ profile.status || 'N/A' }}
+            </span>
+          </div>
+
+          <!-- Salem ID and Institution -->
+          <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2 sm:gap-4 mb-3 sm:mb-4 w-full">
+            <div class="flex items-center justify-center sm:justify-start gap-2 w-full sm:w-auto min-w-0">
+              <mat-icon class="text-primary text-sm flex-shrink-0">badge</mat-icon>
+              <span class="text-xs sm:text-sm text-gray-600 flex-shrink-0">Salem ID:</span>
+              <span class="text-xs sm:text-sm font-semibold text-primary break-all min-w-0 overflow-hidden text-ellipsis">{{ profile.accountReference || '-' }}</span>
+            </div>
+            <div class="flex items-center justify-center sm:justify-start gap-2 w-full sm:w-auto min-w-0">
+              <mat-icon class="text-primary text-sm flex-shrink-0">business</mat-icon>
+              <span class="text-xs sm:text-sm text-gray-600 flex-shrink-0">Institution:</span>
+              <span class="text-xs sm:text-sm font-medium break-all min-w-0 overflow-hidden text-ellipsis">{{ profile.idInstitution || '-' }}</span>
+            </div>
+          </div>
+
+          <!-- Date creation -->
+          <div class="text-xs sm:text-sm text-gray-600 text-center sm:text-left">
+            <mat-icon class="text-xs align-middle mr-1">calendar_today</mat-icon>
+            Créé le {{ formatDate(profile.dateCreation) }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <mat-divider class="my-6"></mat-divider>
+
+    <!-- Details grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-3 md:gap-4 lg:gap-6" style="width: 100%; max-width: 100%; box-sizing: border-box;">
+      <!-- Contact Block -->
+      <div class="info-block">
+        <h3 class="block-title">
+          <mat-icon class="mr-2">contact_phone</mat-icon>
+          Contact
+        </h3>
+        <div class="info-item">
+          <span class="info-label">Téléphone:</span>
+          <span class="info-value">{{ profile.telephone || '-' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Adresse/Village:</span>
+          <span class="info-value">{{ getFieldValue('adresse') }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Pays:</span>
+          <span class="info-value">{{ profile.country || '-' }}</span>
+        </div>
+      </div>
+
+      <!-- Exploitation Block -->
+      <div class="info-block">
+        <h3 class="block-title">
+          <mat-icon class="mr-2">agriculture</mat-icon>
+          Exploitation
+        </h3>
+        <div class="info-item">
+          <span class="info-label">Cultures:</span>
+          <span class="info-value">{{ getFieldValue('Cultures') }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Superficie (ha):</span>
+          <span class="info-value">{{ getFieldValue('Superficie') }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Statut d'usage:</span>
+          <span class="info-value">{{ getFieldValue('Statusage') }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Membre coop/asso:</span>
+          <span class="info-value">{{ getFieldValue('MCoop') }}</span>
+        </div>
+        <div class="info-item" *ngIf="getFieldValue('NomC') !== '-'">
+          <span class="info-label">Nom coopérative:</span>
+          <span class="info-value">{{ getFieldValue('NomC') }}</span>
+        </div>
+      </div>
+
+      <!-- Status Block -->
+      <div class="info-block">
+        <h3 class="block-title">
+          <mat-icon class="mr-2">assessment</mat-icon>
+          Statut
+        </h3>
+        <div class="info-item">
+          <span class="info-label">Type de formulaire:</span>
+          <span class="info-value text-xs">{{ profile.formType || '-' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Progression actuelle:</span>
+          <span class="info-value">{{ profile.progressionCourante || '-' }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Progressions effectuées:</span>
+          <span class="info-value">{{ profile.progressionsEffectuees?.length || 0 }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Progressions restantes:</span>
+          <span class="info-value">{{ profile.progressionsRestantes?.length || 0 }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</mat-card>
+

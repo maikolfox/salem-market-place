@@ -1,0 +1,224 @@
+<div class="flex flex-col w-full">
+
+    <!-- Header -->
+    <div class="relative w-full h-40 sm:h-36 px-8 sm:px-12">
+         <!-- Close button -->
+         <div class="flex items-center justify-between w-full max-w-3xl mx-auto pt-6 ">
+            <div class="text-3xl font-extrabold tracking-tight leading-none">Créer un utilisateur</div>
+            <a
+                mat-icon-button
+                [matTooltip]="'Close'"
+                (click)="closeForm()">
+                <mat-icon
+                    [color]="'primary'"
+                    [svgIcon]="'heroicons_outline:x'"></mat-icon>
+            </a>
+        </div>
+        
+    </div>
+
+    <!-- Contact -->
+    <div class="relative flex flex-col flex-auto items-center p-6 pt-0 sm:p-12 sm:pt-0">
+        <div class="w-full max-w-3xl">
+
+            <div class="flex flex-col space-y-4">
+                <!-- Form -->
+                <form 
+                    class="flex flex-col rounded overflow-hidden"
+                    [formGroup]="createUserForm"
+                    #createUserNgForm="ngForm">
+
+                    <!-- Alert -->
+                    <fuse-alert
+                        *ngIf="showAlert"
+                        [appearance]="'outline'"
+                        [showIcon]="false"
+                        [type]="alert.type"
+                        [@shake]="alert.type === 'error'">
+                        {{alert.message}}
+                    </fuse-alert>
+
+                    <!-- Email field -->
+                    <div class="flex flex-col mt-4">
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Adresse email</mat-label>
+                            <input
+                                id="email"
+                                matInput
+                                [formControlName]="'email'"
+                                placeholder="Ex: abc@bridge.com" >
+                            <mat-error *ngIf="createUserForm.get('email').errors?.required">
+                                L'adresse Email est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('email').errors?.email">
+                                Entrez une adresse email valide svp
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Nom field -->
+                    <div class="flex flex-col" >
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Nom</mat-label>
+                            <input
+                                id="nom"
+                                matInput
+                                [formControlName]="'nom'"
+                                placeholder="Ex:  Francis" 
+                                minlength = "2" maxlength = "50">
+                            <mat-error *ngIf="createUserForm.get('nom').errors?.required">
+                                Le nom est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('nom').errors?.minlength">
+                                    Le nom doit être au moins deux caractères
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('nom').errors?.maxlength">
+                                    Le nom doit être au plus 50 caractères
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Prenoms field -->
+                    <div class="flex flex-col" >
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Prénom(s)</mat-label>
+                            <input
+                                id="prenom"
+                                matInput
+                                [formControlName]="'prenom'"
+                                placeholder="Ex:  Bi Francis" 
+                                minlength = "2" maxlength = "150">
+                            <mat-error *ngIf="createUserForm.get('prenom').errors?.required">
+                                Le prénom est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('prenom').errors?.minlength">
+                                    Le prénom doit être au moins deux caractères
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('prenom').errors?.maxlength">
+                                    Le prénom doit être au plus 150 caractères
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- site field -->
+                    <div class="flex flex-col" >
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Numero Telephone</mat-label>
+                            <input
+                                id="phoneNumber"
+                                matInput
+                                [formControlName]="'phoneNumber'"
+                                [placeholder]="'Ex:  0700000000'"
+                                minlength = "10" maxlength = "10">
+                            <mat-error *ngIf="createUserForm.get('phoneNumber').errors?.required">
+                                Le numero de telephone est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('phoneNumber').errors?.minlength">
+                                    Le numero de telephone doit être au moins dix caractères
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('phoneNumber').errors?.maxlength">
+                                    Le numero de telephone doit être au plus treize caractères
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- role field -->
+                    <mat-form-field class="flex-auto gt-xs:pl-3">
+                        <mat-label>Agence utilisateur</mat-label>
+                        <mat-select [placeholder]="'Agence'" [formControlName]="'codeAgence'">
+                            <mat-option *ngFor="let agence of agences" [value]="agence.codeAgence">{{agence.libelle}}</mat-option>
+                            <!-- <mat-option value="0" [disabled]="isNotUserAdmin">-INTERNE-</mat-option> -->
+
+                        </mat-select>
+                        <mat-error *ngIf="createUserForm.get('fonction').errors?.required">
+                            L'agence est obligatoire
+                        </mat-error>
+                    </mat-form-field>
+
+
+                    <div class="flex flex-col" >
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Fonction</mat-label>
+                            <input
+                                id="fonction"
+                                matInput
+                                [formControlName]="'fonction'"
+                                [placeholder]="'Ex: DEV'"
+                                minlength = "2" maxlength = "30">
+                            <mat-error *ngIf="createUserForm.get('fonction').errors?.required">
+                                La fonction est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('fonction').errors?.minlength">
+                                    La fonction doit être au moins deux caractères
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('fonction').errors?.maxlength">
+                                    La fonction doit être au plus 100 caractères
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    
+                    <div class="flex flex-col" >
+                        <mat-form-field>
+                            <mat-label>Roles</mat-label>
+                            <mat-select [formControlName]="'roles'"  multiple="true">
+                            <mat-select-trigger>
+                                {{createUserForm.get('roles').value?.[0] || ''}}
+                                <span *ngIf="(createUserForm.get('roles').value?.length || 0) > 1" class="example-additional-selection">
+                                (+{{(createUserForm.get('roles').value?.length || 0) - 1}} {{createUserForm.get('roles').value?.length === 2 ? 'autre' : 'autres'}})
+                                </span>
+                            </mat-select-trigger>
+                            <mat-hint> <strong>N.B: Les rôles cochés desactivés ne seront pas attribués</strong></mat-hint>
+                            <mat-option *ngFor="let role of rolesList" [disabled]="isOptionDisable(role)" [value]="role">{{role}}</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    
+                    <div class="flex flex-col" >
+                        <mat-form-field class="flex-auto">
+                            <mat-label>Operateur</mat-label>
+                            <input
+                                id="fonction"
+                                matInput
+                                [formControlName]="'operateur'"
+                                [placeholder]="'Ex: 0674'"
+                                minlength = "4" maxlength = "4">
+                            <mat-error *ngIf="createUserForm.get('operateur').errors?.required">
+                                Le code opérateur est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('operateur').errors?.minlength">
+                                Le code opérateur doit être au moins 3 caractères
+                            </mat-error>
+                            <mat-error *ngIf="createUserForm.get('operateur').errors?.maxlength">
+                                Le code opérateur doit être  au plus 4 caractères
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                    
+
+                    
+
+                    <!-- Actions -->
+                    <div class="flex items-center justify-end border-t -mx-8 mt-4 px-8 py-2">
+                        <button mat-button (click)="annuler()">
+                            Annuler
+                        </button>
+                        <button
+                            [disabled]="createUserForm.invalid || createUserForm.pending"
+                            class="px-6 ml-3"
+                            mat-flat-button
+                            [color]="'primary'"
+                            (click)="creer()">
+                                Enregistrer
+                        </button>
+                    </div>
+
+
+                </form>
+
+            </div>
+            
+        </div>
+    </div>
+
+</div>

@@ -1,0 +1,62 @@
+<div class="container w-full p-6 bg-gray-50 dark:bg-gray-800" [formGroup]="formWorkflowForm">
+  <!-- Header -->
+  <div class="flex items-center justify-between mb-6">
+
+    <div class="pl-2 relative w-full h-15 sm:h-15 items-center">
+      <div class="pt-4">
+        <div class="text-xl font-extrabold tracking-tight leading-none "></div>
+        <div class="flex items-center">
+          <div class="w-100 flex-initial">
+            <div class="font-bold text-600 text-xl">{{response.formType}}</div>
+          </div>
+          <div class="flex-auto">
+          </div>
+          <div class="flex items-center">
+            <!-- TODO DYNAMIC STATUS -->
+            <span class="mr-4">{{ response.statut ? 'ACTIF' : 'DESACTIVE' }}</span>
+            <span mat-icon-button [matTooltip]="'Fermer'" class="mr-4" (click)="close()">
+              <mat-icon color="primary" svgIcon='heroicons_outline:chevron-right'>
+              </mat-icon>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Alert -->
+  <fuse-alert *ngIf="showAlert" class="my-4" [appearance]="'outline'" [showIcon]="true" [type]="alert.type"
+    [dismissible]="true" [dismissed]="false" [@shake]="alert.type === 'error'">
+    <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ alert.message }}</span>
+  </fuse-alert>
+  <mat-tab-group>
+    <mat-tab label="Formulaire principal" class="mat-tab-label">
+
+      <app-common-form-builder
+        [initialData]="response"
+        [matDrawer]="matDrawer"
+        actionType="update"
+        formActivityPurpose="FORMULAIRE_COLLECTE">
+      </app-common-form-builder>
+    </mat-tab>
+    <mat-tab label="Journal d'activité" class="mat-tab-label">
+      <app-common-form-builder
+        [initialData]="response.activityLogs"
+        actionType="create"
+        [matDrawer]="matDrawer">
+      </app-common-form-builder>
+    </mat-tab>
+    <mat-tab label="Historique" class="mat-tab-label">
+        <app-timeline [events]="response.actions"></app-timeline>
+    </mat-tab>
+    <mat-tab label="Planifier collecte d'information" class="mat-tab-label">
+
+    </mat-tab>
+  </mat-tab-group>
+
+
+
+
+
+
+</div>

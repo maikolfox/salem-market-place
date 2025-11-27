@@ -1,0 +1,317 @@
+<div class="flex w-full flex-col bg-gray-50 dark:bg-slate-950 py-6">
+  <div class="w-full max-w-7xl xl:max-w-8xl mx-auto space-y-6 px-4">
+
+    <fuse-alert *ngIf="showAlert"
+                class="my-4"
+                [appearance]="'outline'"
+                [showIcon]="true"
+                [type]="alert.type"
+                [dismissible]="true"
+                [dismissed]="false"
+                [@shake]="alert.type === 'error'">
+            <span class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ alert.message }}</span>
+        </fuse-alert>
+        
+    <!-- Header card -->
+    <div class="bg-white dark:bg-slate-900 border border-gray-200 dark:border-slate-700 rounded-2xl shadow-sm p-6">
+      <div class="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
+        <div class="space-y-4">
+              <div>
+            <p class="text-sm text-gray-500 dark:text-gray-400 uppercase tracking-wide">Référence</p>
+            <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">{{ response?.accountReference }}</h1>
+              </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 text-sm text-gray-600 dark:text-gray-300">
+            <div *ngFor="let field of staticDatas" class="space-y-1">
+              <div class="font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide text-xs">{{ field.label }}</div>
+              <div class="text-gray-900 dark:text-gray-100 text-base font-medium">{{ field.value || 'Non renseigné' }}</div>
+            </div>
+          </div>
+        </div>
+        <div class="flex flex-col items-end gap-4">
+          <span class="inline-flex items-center gap-2 px-4 py-2 rounded-full text-sm font-semibold uppercase tracking-wide"
+                [ngStyle]="getStatusBadgeStyles()">
+            <mat-icon class="!w-5 !h-5" [svgIcon]="statusFormatMap[response?.status]?.icon || 'heroicons_outline:badge-check'"></mat-icon>
+            {{ statusFormatMap[response?.status]?.libelle || response?.status }}
+          </span>
+          <button mat-icon-button [matTooltip]="'Fermer'" (click)="close()">
+            <mat-icon color="primary" svgIcon="heroicons_outline:chevron-right"></mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+        <mat-tab-group>
+          <mat-tab label="Détails" class="mat-tab-label">
+            <ng-template matTabContent>
+              <div class="space-y-6 py-6">
+                <div class="flex flex-wrap justify-end gap-3">
+                  <button mat-flat-button color="primary"
+                    [disabled]="response.status === 'COLLECTE_EN_COURS' || response.status === 'VALIDE' || response.status === 'REJETE'"
+                    [matTooltip]="'Valider'"
+                          (click)="handleButtonClick(validateActionConfirmation)">
+                    <mat-icon svgIcon="heroicons_outline:check-circle" class="!w-5 !h-5 mr-2"></mat-icon>
+                    Valider
+                  </button>
+                  <button mat-stroked-button color="warn"
+                          [disabled]="response.status === 'VALIDE' || (response.status === 'REJETE' && response.status !== 'COLLECTE_TERMINEE')"
+                    [matTooltip]="'Rejeter'"
+                          (click)="handleButtonClick(rejectActionConfirmation)">
+                    <mat-icon svgIcon="heroicons_solid:x" class="!w-5 !h-5 mr-2"></mat-icon>
+                    Rejeter
+                  </button>
+                </div>
+
+                <div *ngIf="!isEditMode" class="space-y-4">
+                  <div *ngFor="let progression of displayProgressions; let i = index"
+                       class="border border-gray-200 dark:border-slate-700 rounded-2xl bg-white dark:bg-slate-900 shadow-sm overflow-hidden">
+                    <button class="w-full flex items-center justify-between px-5 py-4 text-left bg-gray-50 dark:bg-slate-800"
+                            (click)="toggle(i)">
+                      <div class="flex items-center gap-3">
+                        <mat-icon svgIcon="heroicons_outline:collection" class="text-primary-500"></mat-icon>
+                        <div>
+                          <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ progression.progression || 'Progression' }}</h2>
+                          <p class="text-sm text-gray-500 dark:text-gray-400">{{ progression.formattedFields.length }} informations collectées</p>
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <button mat-icon-button
+                                [matTooltip]="isEditMode && editIndex === i ? 'Annuler' : 'Modifier'"
+                                (click)="toggleEditMode(i); $event.stopPropagation()">
+                          <mat-icon [svgIcon]="isEditMode && editIndex === i ? 'heroicons_solid:x' : 'heroicons_outline:pencil'"
+                                    [ngClass]="{'text-red-500': isEditMode && editIndex === i}"></mat-icon>
+                        </button>
+                        <mat-icon class="transition-transform" [ngClass]="{ 'rotate-180': openIndex === i }">expand_more</mat-icon>
+                      </div>
+                      </button>
+                    <div *ngIf="openIndex === i" class="px-5 py-4">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <ng-container *ngFor="let field of progression.formattedFields">
+                          <div class="p-4 rounded-xl border border-gray-100 dark:border-slate-800 bg-gray-50 dark:bg-slate-800">
+                            <div class="text-sm font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">{{ field.label }}</div>
+                            <div class="mt-2 text-gray-900 dark:text-gray-100 text-base font-semibold" *ngIf="field.isMultiple; else accountSingleValue">
+                              <div class="flex flex-wrap gap-2">
+                                <span *ngFor="let item of field.formattedValue"
+                                      class="inline-flex items-center px-3 py-1 rounded-full bg-primary-100 text-primary-700 dark:bg-primary-500/10 dark:text-primary-300 text-sm font-medium">
+                                  {{ item }}
+                                </span>
+                              </div>
+                            </div>
+                            <ng-template #accountSingleValue>
+                              <div class="mt-2 text-base font-semibold"
+                                   [ngClass]="{'text-gray-400 italic': !field.hasValue}">
+                                {{ field.formattedValue }}
+                              </div>
+                            </ng-template>
+                          </div>
+                        </ng-container>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div *ngIf="isEditMode" class="space-y-6">
+                  <ng-container *ngFor="let progression of response.data; let i = index">
+                    <div *ngIf="editIndex === i" class="border border-gray-200 dark:border-slate-700 rounded-2xl bg-white dark:bg-slate-900 shadow-sm">
+                      <button class="w-full flex items-center justify-between px-5 py-4 text-left bg-gray-50 dark:bg-slate-800"
+                              (click)="toggle(i)">
+                        <div class="flex items-center gap-3">
+                          <mat-icon svgIcon="heroicons_outline:pencil"></mat-icon>
+                          <div>
+                            <h2 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ progression.progression || 'Progression' }}</h2>
+                            <p class="text-sm text-gray-500 dark:text-gray-400">Mode édition</p>
+                          </div>
+                        </div>
+                        <mat-icon class="transition-transform" [ngClass]="{ 'rotate-180': openIndex === i }">expand_more</mat-icon>
+                      </button>
+                      <div *ngIf="openIndex === i" class="px-5 py-5">
+                        <form [formGroup]="editForm" (ngSubmit)="onSubmit()" class="space-y-6">
+                          <ng-container *ngIf="stepFieldsArray.length; else fallbackForm">
+                            <div *ngFor="let step of stepFieldsArray" class="space-y-4">
+                              <div class="border-l-4 border-primary-500 pl-4">
+                                <h3 class="text-base font-semibold text-gray-900 dark:text-gray-100 uppercase tracking-wide">{{ step.stepTitle }}</h3>
+                              </div>
+                              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                              <ng-container *ngFor="let field of step.fields">
+                                  <div *ngIf="field.fieldType !== 'FILE' && field.fieldType !== 'CAPTURE'" class="space-y-1">
+                                    <label class="block text-sm font-medium text-gray-700 dark:text-gray-200" [for]="field.keyJson">
+                                      {{ field.label }}
+                                      <span class="text-red-500" *ngIf="field.required">*</span>
+                                    </label>
+                                    <ng-container [ngSwitch]="field.fieldType">
+                                      <mat-form-field *ngSwitchCase="'TEXT'" appearance="outline" class="w-full">
+                                        <input matInput [id]="field.keyJson" [formControlName]="field.keyJson">
+                                        <mat-error *ngIf="editForm.get(field.keyJson)?.hasError('required')">Champ requis</mat-error>
+                                      </mat-form-field>
+                                      <mat-form-field *ngSwitchCase="'NUMBER'" appearance="outline" class="w-full">
+                                        <input matInput type="number" [id]="field.keyJson" [formControlName]="field.keyJson">
+                                        <mat-error *ngIf="editForm.get(field.keyJson)?.hasError('required')">Champ requis</mat-error>
+                                      </mat-form-field>
+                                      <mat-form-field *ngSwitchCase="'DATE'" appearance="outline" class="w-full">
+                                        <input matInput [matDatepicker]="picker" [id]="field.keyJson" [formControlName]="field.keyJson">
+                                        <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+                                        <mat-datepicker #picker></mat-datepicker>
+                                        <mat-error *ngIf="editForm.get(field.keyJson)?.hasError('required')">Champ requis</mat-error>
+                                      </mat-form-field>
+                                      <mat-form-field *ngSwitchCase="'SELECT'" appearance="outline" class="w-full">
+                                        <mat-label>Choisir une option</mat-label>
+                                        <mat-select [formControlName]="field.keyJson">
+                                          <mat-option *ngIf="!field.required" value="">-- Aucun --</mat-option>
+                                          <mat-option *ngFor="let option of field.options" [value]="option.value">{{ option.label }}</mat-option>
+                                        </mat-select>
+                                        <mat-error *ngIf="editForm.get(field.keyJson)?.hasError('required')">Champ requis</mat-error>
+                                      </mat-form-field>
+                                      <div *ngSwitchCase="'RADIO'" class="grid grid-cols-1 gap-2">
+                                        <mat-radio-group [formControlName]="field.keyJson">
+                                          <mat-radio-button *ngFor="let option of field.options" [value]="option.value" class="block py-2">
+                                            {{ option.label }}
+                                          </mat-radio-button>
+                                        </mat-radio-group>
+                                        <mat-error *ngIf="editForm.get(field.keyJson)?.hasError('required')">Champ requis</mat-error>
+                                      </div>
+                                      <div *ngSwitchCase="'CHECKBOX'" class="space-y-2">
+                                        <div class="flex flex-wrap gap-3">
+                                          <mat-checkbox *ngFor="let option of field.options"
+                                                        [checked]="editForm.get(field.keyJson)?.value?.includes(option.value)"
+                                                        (change)="onCheckboxChange(field.keyJson, option.value, $event.checked)">
+                                            {{ option.label }}
+                                          </mat-checkbox>
+                                        </div>
+                                        <mat-error *ngIf="editForm.get(field.keyJson)?.hasError('required')">Champ requis</mat-error>
+                                      </div>
+                                    </ng-container>
+                                  </div>
+                                </ng-container>
+                              </div>
+                            </div>
+                          </ng-container>
+
+                          <ng-template #fallbackForm>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                              <ng-container *ngFor="let field of fallbackFields">
+                                <div *ngIf="field.fieldType !== 'FILE' && field.fieldType !== 'CAPTURE'" class="space-y-1">
+                                  <label class="block text-sm font-medium" [for]="field.keyJson">
+                                    {{ field.label }}
+                                    <span class="text-red-500" *ngIf="field.required">*</span>
+                                  </label>
+                                  <ng-container [ngSwitch]="field.fieldType">
+                                    <mat-form-field *ngSwitchCase="'TEXT'" appearance="outline" class="w-full">
+                                      <input matInput [id]="field.keyJson" [formControlName]="field.keyJson">
+                                    </mat-form-field>
+                                    <mat-form-field *ngSwitchCase="'NUMBER'" appearance="outline" class="w-full">
+                                      <input matInput type="number" [id]="field.keyJson" [formControlName]="field.keyJson">
+                                    </mat-form-field>
+                                    <mat-form-field *ngSwitchCase="'DATE'" appearance="outline" class="w-full">
+                                      <input matInput [matDatepicker]="fallbackPicker" [id]="field.keyJson" [formControlName]="field.keyJson">
+                                      <mat-datepicker-toggle matSuffix [for]="fallbackPicker"></mat-datepicker-toggle>
+                                      <mat-datepicker #fallbackPicker></mat-datepicker>
+                                    </mat-form-field>
+                                    <mat-form-field *ngSwitchCase="'SELECT'" appearance="outline" class="w-full">
+                                      <mat-label>Choisir une option</mat-label>
+                                      <mat-select [formControlName]="field.keyJson">
+                                        <mat-option *ngIf="!field.required" value="">-- Aucun --</mat-option>
+                                        <mat-option *ngFor="let option of field.options" [value]="option.value">{{ option.label }}</mat-option>
+                                      </mat-select>
+                                    </mat-form-field>
+                                    <div *ngSwitchCase="'RADIO'" class="grid grid-cols-1 gap-2">
+                                      <mat-radio-group [formControlName]="field.keyJson">
+                                        <mat-radio-button *ngFor="let option of field.options" [value]="option.value" class="block py-2">
+                                          {{ option.label }}
+                                        </mat-radio-button>
+                                      </mat-radio-group>
+                                    </div>
+                                    <div *ngSwitchCase="'CHECKBOX'" class="space-y-2">
+                                      <div class="flex flex-wrap gap-3">
+                                        <mat-checkbox *ngFor="let option of field.options"
+                                                      [checked]="editForm.get(field.keyJson)?.value?.includes(option.value)"
+                                                      (change)="onCheckboxChange(field.keyJson, option.value, $event.checked)">
+                                          {{ option.label }}
+                                        </mat-checkbox>
+                                      </div>
+                                    </div>
+                                    <mat-form-field *ngSwitchDefault appearance="outline" class="w-full">
+                                      <input matInput [id]="field.keyJson" [formControlName]="field.keyJson">
+                                    </mat-form-field>
+                                  </ng-container>
+                                </div>
+                              </ng-container>
+                            </div>
+                          </ng-template>
+
+                          <div class="flex justify-end gap-3">
+                            <button mat-flat-button color="primary" type="submit" [disabled]="!editForm.valid">Enregistrer</button>
+                            <button mat-stroked-button color="warn" type="button" (click)="toggleEditMode(i)">Annuler</button>
+                          </div>
+                        </form>
+                      </div>
+                    </div>
+                  </ng-container>
+                </div>
+              </div>
+            </ng-template>
+          </mat-tab>
+
+          <mat-tab label="Carte Salem" class="mat-tab-label">
+            <ng-template matTabContent>
+              <div class="py-6">
+                <div class="pdf-card-container">
+                  <div class="pdf-card-wrapper" *ngIf="pdfSrc; else isLoadingTemplate">
+                    <div class="pdf-card">
+                      <iframe [src]="pdfSrc | safe: 'resourceUrl'" class="pdf-iframe" frameborder="0"></iframe>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </mat-tab>
+
+          <mat-tab label="Pièces jointes" class="mat-tab-label">
+            <ng-template matTabContent>
+              <div class="py-6 space-y-5">
+                <ng-container *ngIf="attachmentsByProgression.length; else noAttachments">
+                  <div *ngFor="let group of attachmentsByProgression" class="border border-gray-200 dark:border-slate-700 rounded-2xl bg-white dark:bg-slate-900 shadow-sm">
+                    <div class="px-5 py-4 border-b border-gray-100 dark:border-slate-800 flex items-center justify-between">
+                      <div class="flex items-center gap-3">
+                        <mat-icon svgIcon="heroicons_outline:paper-clip"></mat-icon>
+                        <h3 class="text-lg font-semibold text-gray-900 dark:text-gray-100">{{ group.progression }}</h3>
+                      </div>
+                    </div>
+                    <div class="px-5 py-4">
+                      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                        <div *ngFor="let file of group.files" class="p-4 border border-gray-100 dark:border-slate-800 rounded-xl bg-gray-50 dark:bg-slate-800 space-y-3">
+                          <div class="flex items-start gap-3">
+                            <mat-icon [svgIcon]="file.type === 'CAPTURE' ? 'heroicons_outline:photograph' : 'heroicons_outline:document'" class="text-primary-500 mt-0.5"></mat-icon>
+                            <div>
+                              <div class="text-sm font-semibold text-gray-700 dark:text-gray-200">{{ file.label }}</div>
+                              <div class="text-xs text-gray-500 dark:text-gray-400">Type : {{ file.type === 'CAPTURE' ? 'PHOTO' : (file.type || 'Inconnu') }}</div>
+                            </div>
+                          </div>
+                          <div class="flex flex-wrap gap-3">
+                            <button mat-flat-button color="primary" (click)="openAttachment(file)" [disabled]="!file.value">
+                              Voir
+                            </button>
+                            <button mat-stroked-button color="primary" (click)="downloadAttachment(file)" [disabled]="!file.value">
+                              Télécharger
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </ng-container>
+                <ng-template #noAttachments>
+                  <div class="flex items-center justify-center py-12 border border-dashed border-gray-300 dark:border-slate-700 rounded-2xl text-gray-500 dark:text-gray-400">
+                    Aucune pièce jointe disponible.
+                  </div>
+                </ng-template>
+              </div>
+            </ng-template>
+          </mat-tab>
+        </mat-tab-group>
+  </div>
+</div>
+
+<ng-template #isLoadingTemplate>
+  <div class="flex justify-center items-center h-64">
+    <mat-spinner diameter="50" strokeWidth="5" color="primary"></mat-spinner>
+  </div>
+</ng-template>

@@ -1,0 +1,104 @@
+
+.table-container ::ng-deep .mat-paginator {
+  justify-content: flex-end;
+  display: flex;
+}
+
+
+.gradient-stat-color {
+  background: linear-gradient(90deg, #68D391 0%, #F56565 100%);
+}
+
+
+
+
+/* Custom CSS for Material Table */
+.mat-table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.mat-header-cell,
+.mat-cell {
+  padding: 12px 16px;
+  text-align: left;
+}
+
+.mat-header-row {
+  border-bottom-width: 2px;
+  border-bottom-color: #e2e8f0;
+  background-color: #f9fafb;
+}
+
+
+
+
+
+::ng-deep .mat-paginator-range-label{
+  display: none !important;
+}
+
+.custom-paginator {
+  visibility: visible;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+
+
+
+
+//////////////////////////////////////////
+
+
+
+
+
+.mat-row:nth-child(odd) {
+  background-color: rgba(183, 131, 169, 0.1)
+}
+
+.mat-cell {
+  border-bottom-width: 1px;
+  border-bottom-color: #e2e8f0;
+}
+
+.mat-footer-row {
+  border-top-width: 2px;
+  border-top-color: #e2e8f0;
+  background-color: #f9fafb;
+}
+
+
+
+//////////////////////////////////////////
+
+
+.pointer {
+  cursor: pointer;
+}
+
+
+/* Custom styles for pagination */
+.mat-paginator {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 12px;
+}
+
+.mat-paginator-page-size {
+  margin-right: 14px;
+}
+
+/* Add smooth bottom border for rows */
+.mat-row:not(:last-child) .mat-cell,
+.mat-footer-row:not(:last-child) .mat-footer-cell {
+  border-bottom: 1px solid #e2e8f0;
+}
+
+/* Add beautiful shadow effect to the table */
+.mat-table {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}

@@ -1,0 +1,132 @@
+<ng-container *ngIf="dataSource != null && dataSource.filteredData.length > 0; else noData">
+    <div class="grid overflow-x-auto">
+    
+    <!-- <div class="mt-4">
+      <span class="inline-flex items-center  py-1  text-sm font-medium">
+          <mat-icon class="w-4 h-4 mr-1" svgIcon="heroicons_outline:list-bullet"></mat-icon>
+          {{dataSource.filteredData.length}} éléments
+      </span>
+    </div> -->
+      
+    
+      <div class="flex flex-col flex-auto mt-4 rounded-lg shadow-sm bg-white dark:bg-gray-800">
+        <!-- Table Container -->
+        <div>
+          <table mat-table [dataSource]="dataSource" class="w-full">
+            <!-- Column Structure -->
+            <ng-container *ngFor="let column of displayedColumns" [matColumnDef]="column">
+              <th mat-header-cell *matHeaderCellDef class="sticky top-0 bg-gray-50 dark:bg-gray-700 px-4 py-3 text-left text-sm font-semibold text-gray-700 dark:text-gray-200 z-10">
+                {{ restructuredData[column]?.label || "" }}
+              </th>
+              
+              <!-- Regular Data Cells -->
+              <ng-container *ngIf="restructuredData[column]?.type!='status'">
+                <td mat-cell *matCellDef="let element" class="px-4 py-3 text-sm text-gray-600 dark:text-gray-300 border-t border-gray-200 dark:border-gray-700">
+                  {{element[column] | dataTablePipe: restructuredData[column]?.type}}
+                </td>
+              </ng-container>
+              
+              <!-- Status Cells -->
+              <ng-container *ngIf="restructuredData[column]?.type=='status'">
+                <td mat-cell *matCellDef="let element" class="px-4 py-3 text-sm border-t border-gray-200 dark:border-gray-700">
+                  <span [appStatusPill]="restructuredData[column]" [stateValue]="element[column]" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                    {{ element[column] }}
+                  </span>
+                </td>
+              </ng-container>
+            </ng-container>
+            
+            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+            <tr (click)="selectedRow(row)" mat-row *matRowDef="let row; columns: displayedColumns;"
+                [ngClass]="{
+                  'bg-[#B783A9]/50 dark:bg-[#B783A9]/40': selectedRowIndex && selectedRowIndex == row[this.idRow],
+                  'hover:bg-gray-50 dark:hover:bg-gray-700/60': !selectedRowIndex || selectedRowIndex !== row[this.idRow],
+                  'cursor-pointer': canClick
+                }"
+            ></tr>
+          </table>
+        </div>
+        
+        <!-- Pagination Controls -->
+        <div class="flex flex-col sm:flex-row justify-between items-center bg-white dark:bg-gray-800 px-1 py-3 border-t border-gray-200 dark:border-gray-700 gap-4">
+          <!-- Left pagination section -->
+          <div class="flex items-center space-x-2">
+            <!-- Page size dropdown -->
+            <div class="flex items-center">
+              <label for="pageSize" class="text-sm text-gray-600 dark:text-gray-300 mr-2">Elements par page:</label>
+              <select 
+                id="pageSize"
+                (change)="onPageSizeChange($event)"
+                class="border border-gray-300 dark:border-gray-600 rounded-md py-1 px-2 text-sm text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+              >
+                <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+              </select>
+            </div>
+          </div>
+          
+          <!-- Right pagination section -->
+          <div class="flex items-center space-x-2">
+            <!-- Previous Button -->
+            <button
+              (click)="handleClickPrevious()"
+              [disabled]="tokens.length <= 1 || currentPageIndex === 0"
+              class="p-2 h-10 rounded-md border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Previous page"
+            >
+              <mat-icon [svgIcon]="'heroicons_outline:arrow-left'" class="w-5 h-5"></mat-icon>
+            </button>
+            
+            <!-- Pagination Number Buttons -->
+            <ng-container *ngFor="let token of tokens; let i = index;">
+              <button
+                (click)="handleClickPageNumber(i)"
+                [ngClass]="{
+                  'bg-primary-600 text-white': i === currentPageIndex,
+                  'border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700': i !== currentPageIndex
+                }"
+                class="w-10 h-10 rounded-md text-sm font-medium transition-colors"
+                aria-label="Page {{i + 1}}"
+              >
+                {{ i + 1 }}
+              </button>
+            </ng-container>
+            
+            <!-- Next Button -->
+            <button
+              (click)="handleClickNext()"
+              [disabled]="nextToken == ''"
+              class="p-2  h-10 rounded-md border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed"
+              aria-label="Next page"
+            >
+              <mat-icon [svgIcon]="'heroicons_outline:arrow-right'" class="w-5 h-5"></mat-icon>
+            </button>
+            
+            <!-- Refresh Button -->
+            <button
+              (click)="_tableDateService.getDatas().pipe().subscribe()"
+              class="p-2  h-10 rounded-md border border-gray-300 dark:border-gray-600 text-gray-600 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700"
+              aria-label="Refresh data"
+            >
+              <mat-icon [svgIcon]="'heroicons_outline:refresh'" class="w-5 h-5"></mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+  
+<ng-template #noData>
+  <div class="p-8 border border-dashed border-gray-300 dark:border-gray-600 rounded-lg bg-white dark:bg-gray-800 text-center">
+    <div class="mx-auto w-24 h-24 text-gray-400 dark:text-gray-500 mb-4">
+      <mat-icon [svgIcon]="'heroicons_outline:table'" class="w-full h-full"></mat-icon>
+    </div>
+    <div class="text-xl font-semibold text-gray-600 dark:text-gray-300 mb-2">Aucune donnée</div>
+    
+    <button
+      (click)="_tableDateService.getDatas().pipe().subscribe()"
+      class="mt-6 inline-flex items-center px-6 py-3 border border-transparent text-lg font-semibold rounded-lg shadow-lg text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all duration-200 hover:shadow-xl">
+      <mat-icon [svgIcon]="'heroicons_outline:refresh'" class="mr-3 -ml-1 w-6 h-6 text-white"></mat-icon>
+      <span class="text-lg font-bold">Recharger</span>
+    </button>
+  </div>
+</ng-template>

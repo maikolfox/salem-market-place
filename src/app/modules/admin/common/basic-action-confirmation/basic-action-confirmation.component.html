@@ -1,0 +1,84 @@
+
+
+<div class="flex flex-col max-w-110 md:min-w-100 max-h-screen -m-5">
+    <!-- Compose form -->
+    <div class="flex flex-col flex-auto p-6 sm:p-8 overflow-y-auto" >
+        <!-- Alert -->
+        <fuse-alert
+            class="mt-4"
+            *ngIf="showAlert"
+            [appearance]="'outline'"
+            [showIcon]="false"
+            [type]="alert.type"
+            [@shake]="alert.type === 'error'">
+            {{alert.message}}
+        </fuse-alert>
+        <!-- Content-->
+        <div class="flex flex-auto overflow-hidden mt-3">
+            <div class="flex flex-col flex-auto sm:mb-3 overflow-hidden sm:overflow-y-auto">
+                <!-- Message -->
+                <ng-container>
+                    <div class="text-secondary sm:text-lg xs:text-sm">
+
+                        <div class="flex items-start gap-3 p-3 rounded-lg bg-gray-50">
+                            <mat-icon 
+                            color="warn" 
+                            class="text-amber-500 flex-shrink-0" 
+                            svgIcon="heroicons_outline:exclamation"
+                            aria-label="Warning">
+                            </mat-icon>
+                            <div class="flex flex-col space-y-1">
+                            <h3 class="text-base font-semibold text-gray-900 leading-snug tracking-wide">
+                                {{ data.title }}
+                            </h3>
+                            <p class="text-sm text-gray-600 leading-relaxed font-light">
+                                {{ data.label }}
+                            </p>
+                            </div>
+                        </div>
+                    </div>
+                </ng-container>
+                <!-- input Confirmation -->
+                <ng-container>
+                    <div class="flex-auto w-full mt-3" >
+                        <form [formGroup]="confirmationFormGroup" >
+                            <mat-form-field class="flex-auto w-full">
+                                <mat-icon matPrefix svgIcon="heroicons_solid:pencil"></mat-icon>
+                                <textarea  formControlName="commentaire" 
+                                    matInput
+                                    placeholder="Commentaire" #inputConfirmation></textarea>
+                            </mat-form-field>
+                        </form>
+                    </div>
+                </ng-container>
+            </div>
+        </div>
+        <!-- Actions -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between mt-3 sm:mt-4">
+            <div class="-ml-2"></div>
+            <div class="flex items-center mt-3 sm:mt-0">
+                <!-- Save as draft -->
+                <button
+                    class="sm:mx-3"
+                    mat-stroked-button
+                    (click)="closeModal()">
+                    <span>Annuler</span>
+                </button>
+                <!-- Accept -->
+                <button
+                    class="order-first sm:order-last"
+                    mat-flat-button
+                    [color]="'warn'"
+                    (click)="runAction()"
+                    [disabled]="inputConfirmation.value.trim().length == 0 && this.data.actionType=='delete'  || isLoading">Confirmer
+                    <span *ngIf="!isLoading">{{data.action}}</span>
+                    <mat-spinner strokeWidth="5"
+                        diameter="30"
+                        class="warn"
+                        *ngIf="isLoading">
+                    </mat-spinner>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

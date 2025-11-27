@@ -1,0 +1,284 @@
+<div class="grid grid-cols-1 md:grid-cols-12 min-h-screen overflow-hidden w-full" style="background: transparent !important;">
+    <!-- Colonne gauche : formulaires -->
+    <div class="flex flex-col items-center justify-center p-8 md:col-span-4 bg-card">
+        <!-- Le conteneur s'adapte selon le flow : pour configure-mfa, il occupe toute la largeur disponible -->
+        <div class="w-full mx-auto"
+            [ngClass]="{'max-w-md': loginStatus !== 'configure-mfa', 'max-w-full': loginStatus === 'configure-mfa'}">
+
+            <!-- Logo -->
+            <div class="w-full flex justify-center">
+                <img src="assets/images/logo/logo128.png" class="w-30" alt="LOGO SALEM" />
+            </div>
+
+            <!-- Titre -->
+            <div class="mt-6 text-3xl font-extrabold tracking-tight leading-tight text-primary-500"
+                data-testid="login-title">
+                {{title}}
+            </div>
+
+            <!-- Alert -->
+            <fuse-alert class="mt-8 -mb-4" *ngIf="showAlert" [appearance]="'outline'" [showIcon]="false"
+                [type]="alert.type" [@shake]="alert.type === 'error'">
+                {{alert.message}}
+            </fuse-alert>
+
+            <!-- Formulaire de connexion -->
+            <form *ngIf="loginStatus == 'login'" class="mt-8" [formGroup]="signInForm" #signInNgForm="ngForm">
+                <mat-form-field class="w-full">
+                    <mat-label>Email</mat-label>
+                    <input data-testid="input-email" id="username" type="username" matInput
+                        [formControlName]="'username'">
+                    <mat-error *ngIf="signInForm.get('username').hasError('required')">
+                        Nom d'utilisateur obligatoire
+                    </mat-error>
+                    <mat-error *ngIf="signInForm.get('username').hasError('username')">
+                        Veuillez renseigner une adresse email valide
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field class="w-full">
+                    <mat-label>Mot de passe</mat-label>
+                    <input data-testid="input-password" id="password" matInput type="password"
+                        [formControlName]="'password'" #passwordField>
+                    <button mat-icon-button type="button"
+                        (click)="passwordField.type === 'password' ? passwordField.type = 'text' : passwordField.type = 'password'"
+                        matSuffix>
+                        <mat-icon class="icon-size-5" *ngIf="passwordField.type === 'password'"
+                            [svgIcon]="'heroicons_solid:eye'"></mat-icon>
+                        <mat-icon class="icon-size-5" *ngIf="passwordField.type === 'text'"
+                            [svgIcon]="'heroicons_solid:eye-off'"></mat-icon>
+                    </button>
+                    <mat-error data-testid="input-password-error-required">
+                        Mot de passe obligatoire
+                    </mat-error>
+                </mat-form-field>
+
+                <div class="inline-flex items-end justify-between w-full mt-1.5">
+                    <a class="text-md font-medium text-primary-500 hover:underline" [routerLink]="['/forgot-password']">
+                        Mot de passe oublié?
+                    </a>
+                </div>
+
+                <button class="fuse-mat-button-large w-full mt-6" mat-flat-button [color]="'primary'"
+                    [disabled]="signInForm.disabled" (click)="signIn()" data-testid="btn-signIn">
+                    <span *ngIf="!signInForm.disabled">CONNEXION</span>
+                    <mat-progress-spinner *ngIf="signInForm.disabled" [diameter]="24"
+                        [mode]="'indeterminate'"></mat-progress-spinner>
+                </button>
+            </form>
+
+            <!-- Formulaire de saisie du code MFA -->
+            <form *ngIf="loginStatus == 'verify-mfa'" class="mt-8" [formGroup]="login2FACodeForm">
+                <mat-form-field class="w-full">
+                    <mat-label>Entrez un code MFA</mat-label>
+                    <input id="code" type="text" matInput [formControlName]="'code'" #codeField>
+                    <mat-error *ngIf="login2FACodeForm.controls['code'].hasError('required')">
+                        Le code est obligatoire
+                    </mat-error>
+                    <mat-error *ngIf="login2FACodeForm.controls['code'].hasError('pattern')">
+                        Le code est invalide
+                    </mat-error>
+                </mat-form-field>
+
+                <div class="inline-flex items-end justify-end w-full mt-1.5">
+                    <a class="text-md font-medium text-primary-500 hover:underline" (click)="reload()">Recommencer</a>
+                </div>
+
+                <button class="fuse-mat-button-large w-full mt-6" mat-flat-button [color]="'primary'"
+                    [disabled]="login2FACodeForm.disabled" (click)="verifierMfa()">
+                    <span *ngIf="!login2FACodeForm.disabled">ENVOYER</span>
+                    <mat-progress-spinner *ngIf="login2FACodeForm.disabled" [diameter]="24"
+                        [mode]="'indeterminate'"></mat-progress-spinner>
+                </button>
+            </form>
+
+            <!-- Formulaire de modification de mot de passe -->
+            <form *ngIf="loginStatus == 'new-password'" class="mt-8" [formGroup]="passwordModifForm">
+                <mat-form-field class="w-full">
+                    <mat-label>Nouveau Mot de passe</mat-label>
+                    <input data-testid="input-newPassword" id="password" matInput type="password"
+                        [formControlName]="'password'" #password>
+                    <button mat-icon-button type="button"
+                        (click)="password.type === 'password' ? password.type = 'text' : password.type = 'password'"
+                        matSuffix>
+                        <mat-icon class="icon-size-5" *ngIf="password.type === 'password'"
+                            [svgIcon]="'heroicons_solid:eye'"></mat-icon>
+                        <mat-icon class="icon-size-5" *ngIf="password.type === 'text'"
+                            [svgIcon]="'heroicons_solid:eye-off'"></mat-icon>
+                    </button>
+                    <mat-error *ngIf="passwordModifForm.controls['password'].hasError('required')">
+                        Mot de passe obligatoire
+                    </mat-error>
+                    <mat-error *ngIf="passwordModifForm.controls['password'].hasError('pattern')">
+                        Format invalide : 8 caractères minimum avec au moins un chiffre, un caractère spécial, une
+                        majuscule et une minuscule
+                    </mat-error>
+                </mat-form-field>
+
+                <mat-form-field class="w-full">
+                    <mat-label>Confirmer le Mot de passe</mat-label>
+                    <input data-testid="input-passwordConfirm" id="passwordConfirm" matInput type="password"
+                        [formControlName]="'confirmPassword'" #confirmPassword>
+                    <button mat-icon-button type="button"
+                        (click)="confirmPassword.type === 'password' ? confirmPassword.type = 'text' : confirmPassword.type = 'password'"
+                        matSuffix>
+                        <mat-icon class="icon-size-5" *ngIf="confirmPassword.type === 'password'"
+                            [svgIcon]="'heroicons_solid:eye'"></mat-icon>
+                        <mat-icon class="icon-size-5" *ngIf="confirmPassword.type === 'text'"
+                            [svgIcon]="'heroicons_solid:eye-off'"></mat-icon>
+                    </button>
+                    <mat-error>Les deux mots de passe sont différents</mat-error>
+                </mat-form-field>
+
+                <button data-testid="btn-changePassword" class="fuse-mat-button-large w-full mt-6" mat-flat-button
+                    [color]="'primary'" [disabled]="passwordModifForm.disabled" (click)="changePassword()">
+                    <span *ngIf="!passwordModifForm.disabled">VALIDER</span>
+                    <mat-progress-spinner *ngIf="passwordModifForm.disabled" [diameter]="24"
+                        [mode]="'indeterminate'"></mat-progress-spinner>
+                </button>
+            </form>
+
+            <!-- Formulaire de configuration MFA -->
+            <form *ngIf="loginStatus == 'configure-mfa'" class="mt-4" [formGroup]="login2FACodeForm">
+                <div class="flex flex-col space-y-2">
+                    <!-- Étape 1 -->
+                    <div class="p-2 rounded-lg">
+                        <div class="font-semibold mb-1 text-primary-500">
+                            Étape 1 : Télécharger une application d'authentification
+                        </div>
+                        <p class="text-sm">
+                            Téléchargez une application TOPT, comme Google Authenticator ou Microsoft Authenticator sur
+                            votre smartphone.
+                        </p>
+                    </div>
+
+                    <!-- Étape 2 -->
+                    <div class="p-2 rounded-lg">
+                        <div class="font-semibold mb-1 text-primary-500">
+                            Étape 2 : Scanner le QR Code
+                        </div>
+                        <p class="text-sm mb-4">
+                            Scannez le QR code ci-dessous à partir de l'application d'authentification.:
+                        </p>
+                        <div class="flex flex-row items-center space-x-3">
+
+                            <img [src]="qrCodeImageUrl" alt="QR Code" class="w-auto h-52">
+                            <div class="flex flex-col">
+                                <p class="text-sm">
+                                    Impossible de scanner le QR code ? Saisissez la clé ci-dessous dans l'application
+                                    d'authentification :
+                                </p>
+                                <p class="bg-gray-200 rounded-lg p-2 text-sm text-center">
+                                    {{secretCode}}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Étape 3 -->
+                    <div class="p-2 rounded-lg">
+                        <div class="font-semibold mb-1 text-primary-500">
+                            Étape 3 : Saisir le code généré
+                        </div>
+                        <p class="text-sm">
+                            Saisisser le code généré par votre application d'authentification :
+                        </p>
+                        <mat-form-field class="w-full mt-2">
+                            <input data-testid="input-otp" id="code" matInput type="text" [formControlName]="'code'"
+                                #codeField>
+                            <mat-error *ngIf="login2FACodeForm.controls['code'].hasError('required')">
+                                Le code est obligatoire
+                            </mat-error>
+                            <mat-error *ngIf="login2FACodeForm.controls['code'].hasError('pattern')">
+                                Le code est invalide
+                            </mat-error>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <button data-testid="btn-configureMFA" class="fuse-mat-button-large w-full mt-3" mat-flat-button
+                    [color]="'primary'" [disabled]="login2FACodeForm.disabled" (click)="configureMFA()">
+                    <span *ngIf="!login2FACodeForm.disabled">VERIFIER</span>
+                    <mat-progress-spinner *ngIf="login2FACodeForm.disabled" [diameter]="24"
+                        [mode]="'indeterminate'"></mat-progress-spinner>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Colonne droite : section d'accueil -->
+    <div class="relative hidden md:flex items-center justify-center min-h-screen p-16 lg:px-28 overflow-hidden marketplace-cover md:col-span-8" style="background: transparent !important; position: relative; width: 100%; height: 100vh; margin: 0; padding-right: 0; margin-right: 0 !important; right: 0;">
+        <!-- Main gradient background -->
+        <div class="absolute inset-0 bg-gradient-to-br from-primary-600 via-primary-500 to-purple-600 z-0" style="top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%;"></div>
+        
+        <!-- Animated gradient overlay -->
+        <div class="absolute inset-0 marketplace-gradient-overlay" style="top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%;"></div>
+        
+        <!-- Subtle pattern overlay -->
+        <div class="absolute inset-0 opacity-10" style="top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%;">
+            <div class="absolute inset-0" style="background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.3) 1px, transparent 0); background-size: 40px 40px; top: 0; left: 0; right: 0; bottom: 0; width: 100%; height: 100%;"></div>
+        </div>
+        
+        <!-- Decorative floating shapes -->
+        <div class="absolute top-0 right-0 w-96 h-96 bg-white rounded-full opacity-5 blur-3xl transform translate-x-1/2 -translate-y-1/2 animate-pulse"></div>
+        <div class="absolute bottom-0 left-0 w-96 h-96 bg-purple-300 rounded-full opacity-10 blur-3xl transform -translate-x-1/2 translate-y-1/2 animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute top-1/2 left-1/2 w-64 h-64 bg-blue-300 rounded-full opacity-5 blur-3xl transform -translate-x-1/2 -translate-y-1/2 animate-pulse" style="animation-delay: 2s;"></div>
+        
+        <!-- Content -->
+        <div class="relative z-10 w-full max-w-2xl">
+            <div class="text-7xl font-bold leading-tight text-white drop-shadow-lg">
+                <div class="animate-fade-in">Bienvenue</div>
+                <div class="animate-fade-in-delay">sur SALEM HUB</div>
+            </div>
+            
+            <!-- Modern description with short phrases -->
+            <div class="mt-8 space-y-3">
+                <p class="text-xl font-semibold text-white drop-shadow-md">
+                    Plateforme de commerce en ligne moderne et sécurisée
+                </p>
+                <div class="space-y-2 text-base leading-relaxed text-gray-100 drop-shadow-sm">
+                    <p>Expérience d'achat et de vente optimale</p>
+                    <p>Transactions sécurisées • Service client de qualité</p>
+                    <p>Rejoignez notre communauté de vendeurs et d'acheteurs</p>
+                </div>
+            </div>
+            
+            <!-- Marketplace features icons -->
+            <div class="mt-10 flex flex-col gap-5">
+                <div class="flex items-start space-x-4 text-white group">
+                    <div class="w-14 h-14 rounded-xl bg-white bg-opacity-20 backdrop-blur-sm flex items-center justify-center flex-shrink-0 group-hover:bg-opacity-30 transition-all duration-300">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1 pt-1">
+                        <div class="font-semibold text-lg mb-1">Financement des producteurs</div>
+                        <div class="text-sm text-gray-200 opacity-90">Accès aux meilleurs producteurs</div>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-4 text-white group">
+                    <div class="w-14 h-14 rounded-xl bg-white bg-opacity-20 backdrop-blur-sm flex items-center justify-center flex-shrink-0 group-hover:bg-opacity-30 transition-all duration-300">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1 pt-1">
+                        <div class="font-semibold text-lg mb-1">Traçabilité complète</div>
+                        <div class="text-sm text-gray-200 opacity-90">Suivi en temps réel de vos financements</div>
+                    </div>
+                </div>
+                <div class="flex items-start space-x-4 text-white group">
+                    <div class="w-14 h-14 rounded-xl bg-white bg-opacity-20 backdrop-blur-sm flex items-center justify-center flex-shrink-0 group-hover:bg-opacity-30 transition-all duration-300">
+                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+                        </svg>
+                    </div>
+                    <div class="flex-1 pt-1">
+                        <div class="font-semibold text-lg mb-1">E-commerce grande distribution</div>
+                        <div class="text-sm text-gray-200 opacity-90">Achat et vente pour professionnels</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
