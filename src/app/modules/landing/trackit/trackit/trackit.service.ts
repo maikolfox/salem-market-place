@@ -51,29 +51,26 @@ export class TrackitService {
         );
     }
 
-    downloadAttachment(path: string): Observable<Blob> {
+    /**
+     * Télécharge une image et la retourne sous forme de string (data URL base64).
+     * Si ce n'est pas une image, retourne une chaîne vide.
+     */
+    downloadAttachment(path: string): Observable<string> {
         const encodedPath = encodeURIComponent(path ?? '');
         return this._httpClient.get(`${environment.apiUrl}/downloadFile/${encodedPath}`, {
-            responseType: 'blob',
-            observe: 'response'
+            responseType: 'text'
         }).pipe(
-            map((response) => {
-                // Check if response is actually an image
-                const contentType = response.headers.get('content-type') || '';
-                const blob = response.body;
-                
-                // If it's HTML or JSON, it's probably an error
-                if (contentType.includes('text/html') || contentType.includes('application/json')) {
-                    console.warn('Server returned HTML/JSON instead of image, content-type:', contentType);
-                    return new Blob();
+            // La réponse backend EST DÉJÀ du string base64, ne pas décoder comme un blob
+            switchMap((data: string) => {
+                if (!data || typeof data !== 'string') {
+                    return of('');
                 }
-                
-                // Return the blob (even if content-type is missing, let the component handle it)
-                return blob || new Blob();
+                // Ici, le composant utilisera ce string avec "data:image/jpg;base64," devant
+                return of(data);
             }),
             catchError((error) => {
-                console.error('Error downloading attachment:', error);
-                return of(new Blob());
+                console.error('Erreur téléchargement pièce jointe:', error);
+                return of('');
             })
         );
     }

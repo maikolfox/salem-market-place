@@ -115,77 +115,42 @@ export class ListComponent implements OnInit, OnDestroy {
     this.profileLoading = true;
     this.profileError = false;
     
+    // CORRIGE ; ON TRAITE UN STRING ICI PAS UN BLOB
     this._trackitService.downloadAttachment(photoField.value).subscribe({
-      next: (blob) => {
-        if (blob && blob.size > 0) {
-          const blobType = blob.type || '';
-          console.log('Blob received - size:', blob.size, 'type:', blobType);
-          
-          // If it's HTML or JSON, it's probably an error page
-          if (blobType.includes('text/html') || blobType.includes('application/json')) {
-            console.warn('Received HTML/JSON instead of image, likely an error response');
-            this.profileLoading = false;
-            this.profileError = false;
-            this.photoUrl = null;
-            this._changeDetectorRef.detectChanges();
-            return;
-          }
-
-          // Read the blob as data URL directly
-          const reader = new FileReader();
-          reader.onload = (e: any) => {
-            const result = e.target.result as string;
-            console.log('FileReader result - first 100 chars:', result.substring(0, 100));
-            
-            // Check if it's HTML (error page)
-            if (result.startsWith('data:text/html') || result.includes('<!DOCTYPE') || result.includes('<html')) {
-              console.warn('Received HTML instead of image');
-              this.photoUrl = null;
-              this.profileLoading = false;
-              this.profileError = false;
-            } else {
-              // Extract base64 data
-              let base64Data = '';
-              if (result.startsWith('data:')) {
-                const parts = result.split(',');
-                if (parts.length > 1) {
-                  base64Data = parts[1];
-                } else {
-                  console.error('Invalid data URL format - no comma found');
-                  this.photoUrl = null;
-                  this.profileLoading = false;
-                  this.profileError = false;
-                  this._changeDetectorRef.detectChanges();
-                  return;
-                }
-              } else {
-                // If it doesn't start with data:, assume it's already base64
-                base64Data = result;
-              }
-              
-              // Construct the data URL with image/jpeg type
-              this.photoUrl = `data:image/jpeg;base64,${base64Data}`;
-              console.log('Photo URL created - length:', this.photoUrl.length, 'format:', this.photoUrl.substring(0, 30));
-              this.profileLoading = false;
-              this.profileError = false;
-            }
-            this._changeDetectorRef.markForCheck();
-            this._changeDetectorRef.detectChanges();
-          };
-          reader.onerror = (error) => {
-            console.error('Error reading photo blob:', error);
-            this.profileError = false;
-            this.profileLoading = false;
-            this.photoUrl = null;
-            this._changeDetectorRef.detectChanges();
-          };
-          reader.readAsDataURL(blob);
-        } else {
-          console.warn('Empty blob received');
+      next: (dataUrl) => {
+        console.log( dataUrl);
+        if (!dataUrl) {
+          // Pas de dataUrl retourné : soit erreur serveur, soit pas de photo, soit mauvaise réponse
           this.profileLoading = false;
           this.profileError = false;
           this.photoUrl = null;
+          this._changeDetectorRef.detectChanges();
+          return;
         }
+
+        if (
+          dataUrl.startsWith('data:text/html') ||
+          dataUrl.includes('<!DOCTYPE') ||
+          dataUrl.includes('<html')
+        ) {
+          // Cas d'une page d'erreur HTML transmise en base64 (ex: expired link, backend error)
+          console.warn('Received HTML instead of image');
+          this.photoUrl = null;
+          this.profileLoading = false;
+          this.profileError = false;
+        } 
+        if(dataUrl) {
+          this.photoUrl = 'data:image/jpg;base64,' + dataUrl;
+          this.profileLoading = false;
+          this.profileError = false;
+          this._changeDetectorRef.detectChanges();
+
+        }
+
+
+
+        this._changeDetectorRef.markForCheck();
+        this._changeDetectorRef.detectChanges();
       },
       error: (error) => {
         console.error('Error loading profile photo:', error);

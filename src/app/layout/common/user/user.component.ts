@@ -4,6 +4,7 @@ import { BooleanInput } from '@angular/cdk/coercion';
 import { Subject, takeUntil } from 'rxjs';
 import { User } from 'app/core/user/user.types';
 import { UserService } from 'app/core/user/user.service';
+import { AuthService } from 'app/core/auth/auth.service';
 
 @Component({
     selector       : 'user',
@@ -20,6 +21,7 @@ export class UserComponent implements OnInit, OnDestroy
 
     @Input() showAvatar: boolean = true;
     user: User;
+    isAuthenticated: boolean = false;
 
     private _unsubscribeAll: Subject<any> = new Subject<any>();
 
@@ -29,7 +31,8 @@ export class UserComponent implements OnInit, OnDestroy
     constructor(
         private _changeDetectorRef: ChangeDetectorRef,
         private _router: Router,
-        private _userService: UserService
+        private _userService: UserService,
+        private _authService: AuthService
     )
     {
     }
@@ -42,6 +45,14 @@ export class UserComponent implements OnInit, OnDestroy
 
     ngOnInit(): void
     {
+        // Check authentication status
+        this._authService.check()
+            .pipe(takeUntil(this._unsubscribeAll))
+            .subscribe((authenticated: boolean) => {
+                this.isAuthenticated = authenticated;
+                this._changeDetectorRef.markForCheck();
+            });
+
         // Subscribe to user changes
         this._userService.user$
             .pipe(takeUntil(this._unsubscribeAll))
