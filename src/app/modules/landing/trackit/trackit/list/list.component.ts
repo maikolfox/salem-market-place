@@ -7,7 +7,7 @@ import { TrackitService } from '../trackit.service';
 @Component({
   selector: 'app-loan-demands',
   templateUrl: './list.component.html',
-  styleUrls: [],
+  styleUrls: ['./list.component.scss'],
 })
 export class ListComponent implements OnInit, OnDestroy {
   // Properties for table-data component

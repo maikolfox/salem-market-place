@@ -1,0 +1,176 @@
+// Ensure mobile-first responsive design for trackit page
+:host {
+  display: block;
+  width: 100%;
+  max-width: 100vw;
+  min-width: 0;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  position: relative;
+  
+  // Force mobile viewport behavior
+  @media (max-width: 767px) {
+    width: 100vw !important;
+    max-width: 100vw !important;
+    min-width: 0 !important;
+    overflow-x: hidden !important;
+  }
+}
+
+section {
+  width: 100%;
+  max-width: 100vw;
+  min-width: 0;
+  overflow-x: hidden;
+  box-sizing: border-box;
+  position: relative;
+  
+  // Ensure container doesn't cause horizontal scroll
+  .container {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+    box-sizing: border-box;
+    
+    @media (min-width: 640px) {
+      padding-left: 1rem;
+      padding-right: 1rem;
+    }
+    
+    @media (min-width: 768px) {
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
+    
+    @media (min-width: 1024px) {
+      padding-left: 2rem;
+      padding-right: 2rem;
+    }
+  }
+}
+
+// Account Not Found Card - Mobile responsive
+// Using explicit top/left/right/bottom instead of inset for better compatibility
+.fixed {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100vw;
+  max-width: 100vw;
+  overflow: hidden;
+  box-sizing: border-box;
+  
+  // Fallback for browsers that don't support inset
+  @supports not (inset: 0) {
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+  }
+  
+  .max-w-md {
+    width: 100%;
+    max-width: 28rem;
+    padding: 0 1rem;
+    box-sizing: border-box;
+  }
+}
+
+// Ensure all child elements respect mobile constraints
+* {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+// Fallback for flexbox gap property (not supported in older browsers)
+// Use margin on children instead
+.flex {
+  display: flex;
+  
+  // Fallback for browsers that don't support gap
+  @supports not (gap: 1rem) {
+    > * + * {
+      margin-left: 0.5rem;
+    }
+    
+    @media (min-width: 640px) {
+      > * + * {
+        margin-left: 1rem;
+      }
+    }
+  }
+  
+  // Fallback for browsers that don't support flexbox
+  @supports not (display: flex) {
+    display: block;
+    
+    > * {
+      display: inline-block;
+      vertical-align: top;
+    }
+  }
+}
+
+// Ensure rounded corners work in older browsers
+.rounded-xl {
+  border-radius: 0.75rem;
+  
+  // Fallback for browsers that don't support border-radius
+  @supports not (border-radius: 0.75rem) {
+    border-radius: 8px;
+  }
+}
+
+// Prevent horizontal scroll on mobile
+@media (max-width: 639px) {
+  :host,
+  section,
+  .container {
+    overflow-x: hidden !important;
+    width: 100% !important;
+    max-width: 100vw !important;
+  }
+  
+  // Ensure table container doesn't overflow
+  .overflow-x-auto {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+// Additional fallbacks for very old browsers
+// These styles ensure basic functionality even without modern CSS support
+@supports not (display: grid) {
+  .grid {
+    display: block;
+    
+    > * {
+      display: block;
+      width: 100%;
+      margin-bottom: 1rem;
+    }
+  }
+}
+
+// Ensure text doesn't overflow on small screens
+h1, h2, h3, h4, h5, h6, p, span, div {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+// Fallback for shadow-md
+.shadow-md {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  
+  @supports not (box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1)) {
+    border: 1px solid #e5e7eb;
+  }
+}
+

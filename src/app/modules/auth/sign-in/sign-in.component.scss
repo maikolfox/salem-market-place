@@ -1,0 +1,106 @@
+// Styles pour la page de connexion moderne et conviviale
+
+// Animation pour le logo
+@keyframes logoFloat {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+// Animation pour les cartes de fonctionnalités
+@keyframes cardHover {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-2px);
+  }
+}
+
+// Amélioration des champs de formulaire
+::ng-deep {
+  .fuse-mat-rounded {
+    .mat-mdc-form-field {
+      .mat-mdc-text-field-wrapper {
+        border-radius: 12px !important;
+      }
+    }
+  }
+  
+  // Style pour les boutons avec gradient
+  button[style*="gradient"] {
+    position: relative;
+    overflow: hidden;
+    
+    &::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    &:hover::before {
+      left: 100%;
+    }
+  }
+}
+
+// Amélioration de l'image de fond pour mobile
+@media (max-width: 767px) {
+  .marketplace-cover {
+    min-height: 50vh;
+    background-size: cover;
+    background-position: center;
+  }
+}
+
+// Amélioration de la lisibilité du texte sur l'image
+.marketplace-cover {
+  .relative {
+    // Assurer que le texte reste lisible même sur des images claires
+    text-shadow: 
+      0 2px 4px rgba(0,0,0,0.8),
+      0 4px 8px rgba(0,0,0,0.6),
+      0 8px 16px rgba(0,0,0,0.4);
+  }
+}
+
+// Animation pour les icônes de fonctionnalités
+.group {
+  transition: all 0.3s ease;
+  
+  &:hover {
+    transform: translateX(4px);
+  }
+}
+
+// Amélioration de l'overlay pour la lisibilité (déjà géré dans le HTML)
+// Les overlays sont définis directement dans le template HTML
+
+// Responsive pour les petits écrans
+@media (max-width: 1023px) {
+  .text-6xl {
+    font-size: 2.5rem !important;
+  }
+  
+  .text-7xl {
+    font-size: 3rem !important;
+  }
+}
+
+// Amélioration de l'image de fond
+.marketplace-cover img {
+  object-fit: cover;
+  object-position: center;
+  width: 100%;
+  height: 100%;
+  filter: brightness(0.85) contrast(1.1);
+}
+

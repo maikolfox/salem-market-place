@@ -48,5 +48,78 @@
 import 'zone.js';  // Included with Angular CLI.
 
 /***************************************************************************************************
+ * POLYFILLS FOR OLDER ANDROID BROWSERS (Internet Browser)
+ * These polyfills help support older Android browsers that may not have modern JavaScript features
+ */
+
+// Polyfill for Array.includes (if not available)
+if (!Array.prototype.includes) {
+  Array.prototype.includes = function(searchElement: any, fromIndex?: number): boolean {
+    if (this == null) {
+      throw new TypeError('Array.prototype.includes called on null or undefined');
+    }
+    const O = Object(this);
+    const len = parseInt(O.length, 10) || 0;
+    if (len === 0) {
+      return false;
+    }
+    const n = parseInt(fromIndex as any, 10) || 0;
+    let k = n >= 0 ? n : Math.max(len + n, 0);
+    function sameValueZero(x: any, y: any): boolean {
+      return x === y || (typeof x === 'number' && typeof y === 'number' && isNaN(x) && isNaN(y));
+    }
+    while (k < len) {
+      if (sameValueZero(O[k], searchElement)) {
+        return true;
+      }
+      k++;
+    }
+    return false;
+  };
+}
+
+// Polyfill for String.includes (if not available)
+if (!String.prototype.includes) {
+  String.prototype.includes = function(search: string, start?: number): boolean {
+    if (typeof start !== 'number') {
+      start = 0;
+    }
+    if (start + search.length > this.length) {
+      return false;
+    } else {
+      return this.indexOf(search, start) !== -1;
+    }
+  };
+}
+
+// Polyfill for Object.assign (if not available)
+// Using arguments instead of rest parameters to avoid 'use strict' conflict
+if (typeof Object.assign !== 'function') {
+  Object.assign = function(target: any): any {
+    if (target == null) {
+      throw new TypeError('Cannot convert undefined or null to object');
+    }
+    const to = Object(target);
+    // Use arguments object to access all parameters (compatible with old browsers)
+    for (let index = 1; index < arguments.length; index++) {
+      const nextSource = arguments[index];
+      if (nextSource != null) {
+        for (const nextKey in nextSource) {
+          if (Object.prototype.hasOwnProperty.call(nextSource, nextKey)) {
+            to[nextKey] = nextSource[nextKey];
+          }
+        }
+      }
+    }
+    return to;
+  };
+}
+
+// Polyfill for Promise (basic check)
+if (typeof Promise === 'undefined') {
+  console.warn('Promise is not supported in this browser. Some features may not work correctly.');
+}
+
+/***************************************************************************************************
  * APPLICATION IMPORTS
  */
